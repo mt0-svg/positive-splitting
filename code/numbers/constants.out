@@ -13,9 +13,17 @@ Section 7, the certificate (the rationals printed before Lemma 7.4):
   246 Tb(3) = 1.536129811314273 (exact rational <= 1.536129812: 1)
   82 n Tb(n) at n = 3, 4, 10, 100, 10^6: [1.53612981100000000000000000000000000000000000000000000000000, 1.53370181900000000000000000000000000000000000000000000000000, 1.52933759000000000000000000000000000000000000000000000000000, 1.52672277900000000000000000000000000000000000000000000000000, 1.52643244300000000000000000000000000000000000000000000000000]
 
-Section 10, the constant at order 3:
+Section 6, Lemma 6.6 and Theorem 6.7, and Section 10, the constant kappa at order 3:
   M1 = (3 sqrt 2 - 4)/24 = 0.0101100286, kappa = 1/sqrt(48 M1) = 1/sqrt(6 sqrt 2 - 8) = 1.4354999728
   (2 - sqrt 2)/4 = 0.146447, 12/82 = 0.146341
   profile: g(1) = 0, int g = 0, int t g = 0, int g^2 = -1/6 + 1/8*w (w = sqrt 2)
   int g^2 = (3 sqrt 2 - 4)/24: 1
   82 * 10^8 T_{10^8} = 1.4367449737 (Section 7) minus kappa = 0.001245
+  four switches: g(1) = 0, int g = 0, int t g = 0, int g^2 = 7/48 - 1/16*w (gp prints the generator of quadgen(20) as w, here w = sqrt 5)
+  int g^2 = 7/48 - sqrt 5/16: 1
+  values: three switches 0.0101100, four switches 0.0060791, 1/144 = 0.0069444
+  6 sqrt 2 + 3 sqrt 5 = 15.1935 (> 15: 1); 625/36 = 17.3611 (< 18: 1)
+  c = 0.284394 (<= 2/7 = 0.285714: 1), 1/(sqrt 6 c) = 1.4354999728
+  3c/2 + (3/4) sqrt(16/15) = 1.20119 (<= 1.21: 1), 15c/2 + (15/4) sqrt(16/105) = 3.59681 (<= 3.61: 1)
+  coefficient of eps a: 18.53252 (<= 19: 1), of eps^2 b: 5.87356 (<= 6: 1)
+  kappa = 1.4354999728 (<= 3/2: 1); table, theta -> 0: kappa rounded down to three decimals 1.435

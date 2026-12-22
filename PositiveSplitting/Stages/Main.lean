@@ -13,6 +13,7 @@ public import PositiveSplitting.Stages.UN.Final
 public import PositiveSplitting.Stages.Lower2Main
 public import PositiveSplitting.Stages.UpperLim
 public import PositiveSplitting.Stages.AngleForms
+public import PositiveSplitting.Stages.M1.Main
 public import Mathlib.Basic.Complex.BigOperators
 
 @[expose] public section
@@ -43,6 +44,12 @@ definitions of `PositiveSplitting.Part1.Defs` (copied verbatim from the statemen
   `Stages.liminf_arg_of`, `Stages.upper_every_arg_of` (constant `|C| (π/2 + 1)`),
   `Stages.upper_lim_arg_of` (module `Stages/AngleForms`: `sector_iff_arg_aux` at `ε = tan θ`,
   `θ ≤ tan θ ≤ θ / (1 - θ^2/2)`).
+* `integral_sq_le_of_moments` (Lemma 6.6): `M1.m1_bound` (modules `Stages/M1/`).
+* `integral_sq_attained`: `M1.m1_attained`, the three-switch profile.
+* `stages_liminf_kappa`: `M1.stages_liminf_kappa_main`, the proof of `stages_liminf_two`
+  with Lemma 6.6 in place of the Rayleigh bound.
+* `stages_liminf_kappa_arg`: `stages_liminf_kappa` through
+  `Stages.liminf_arg_of`, as `stages_liminf_two_arg`.
 -/
 
 namespace PositiveSplitting
@@ -252,5 +259,32 @@ theorem stages_upper_lim_arg (δ : ℝ) (hδ : 0 < δ) :
   Stages.upper_lim_arg_of (fun s (a : Fin s → Fin 2 → ℂ) =>
       (List.ofFn fun i => block 3 (a i)).prod - gexpTrunc 3 (∑ j, gen j) ∈ ghighDeg 2 3)
     (1436745 / 1000000) (by norm_num) (fun δ hδ => stages_upper_lim δ hδ) δ hδ
+
+theorem integral_sq_le_of_moments (g : ℝ → ℝ) (hg : LipschitzWith 1 g) (h0 : g 0 = 0) (h1 : g 1 = 0)
+    (hm0 : ∫ t in (0 : ℝ)..1, g t = 0) (hm1 : ∫ t in (0 : ℝ)..1, t * g t = 0) :
+    ∫ t in (0 : ℝ)..1, g t ^ 2 ≤ (3 * Real.sqrt 2 - 4) / 24 :=
+  M1.m1_bound g hg h0 h1 hm0 hm1
+
+theorem integral_sq_attained :
+    ∃ g : ℝ → ℝ, LipschitzWith 1 g ∧ g 0 = 0 ∧ g 1 = 0 ∧
+      ∫ t in (0 : ℝ)..1, g t = 0 ∧ ∫ t in (0 : ℝ)..1, t * g t = 0 ∧
+      ∫ t in (0 : ℝ)..1, g t ^ 2 = (3 * Real.sqrt 2 - 4) / 24 :=
+  M1.m1_attained
+
+theorem stages_liminf_kappa (k N : ℕ) (hk : 2 ≤ k) (hN : 3 ≤ N) (δ : ℝ) (hδ : 0 < δ) :
+    ∃ ε₀ > 0, ∀ ε : ℝ, 0 < ε → ε < ε₀ → ∀ (s : ℕ) (a : Fin s → Fin k → ℂ),
+      (∀ i j, 0 < (a i j).re ∧ |(a i j).im| ≤ ε * (a i j).re) →
+      (List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ ghighDeg k N →
+      (1 / Real.sqrt (6 * Real.sqrt 2 - 8) - δ) / ε ≤ s :=
+  M1.stages_liminf_kappa_main k N hk hN δ hδ
+
+theorem stages_liminf_kappa_arg (k N : ℕ) (hk : 2 ≤ k) (hN : 3 ≤ N) (δ : ℝ) (hδ : 0 < δ) :
+    ∃ θ₀ > 0, ∀ θ : ℝ, 0 < θ → θ < θ₀ → ∀ (s : ℕ) (a : Fin s → Fin k → ℂ),
+      (∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ) →
+      (List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ ghighDeg k N →
+      (1 / Real.sqrt (6 * Real.sqrt 2 - 8) - δ) / θ ≤ s :=
+  Stages.liminf_arg_of (fun s (a : Fin s → Fin k → ℂ) =>
+      (List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ ghighDeg k N)
+    (1 / Real.sqrt (6 * Real.sqrt 2 - 8)) (fun δ hδ => stages_liminf_kappa k N hk hN δ hδ) δ hδ
 
 end PositiveSplitting

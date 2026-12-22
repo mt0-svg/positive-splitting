@@ -6,7 +6,7 @@ project:
   description: >-
     Splitting methods of every order for any number of operators with all coefficients in any sector
     |arg z| <= theta < pi/2, and bounds on their least number of stages s: at every order N >= 3,
-    s >= 1/(2 sin theta) and s >= 1.29713/theta - o(1/theta); at every order, s <= C/theta;
+    s >= 1/(2 sin theta) and s >= kappa/theta - o(1/theta), with kappa = 1/sqrt(6 sqrt 2 - 8) = 1.43549997...; at every order, s <= C/theta;
     at order 3 with two operators, s <= 1.436745/theta + o(1/theta). For two operators the existence
     answers Open problem 1 of Beauchard, Busnot Laurent and Marbach.
   authors: [mt0-svg]
@@ -24,7 +24,7 @@ sources:
     authors: [mt0-svg]
     id: "https://github.com/mt0-svg/positive-splitting"
     type: original-proof
-    location: "paper/main.tex, Theorems 1.1, 2.1, 5.3, 6.1, 7.1 and 8.1"
+    location: "paper/main.tex, Theorems 1.1, 2.1, 5.3, 6.1, 6.7, 7.1 and 8.1 and Lemma 6.6"
     relationship: formalizes
     author_endorsement: n/a
 
@@ -148,6 +148,30 @@ status:
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: "config-stages.json"
       literature_dependencies: []
+    - declaration: "PositiveSplitting.integral_sq_le_of_moments"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.integral_sq_attained"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_liminf_kappa"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_liminf_kappa_arg"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
 
 automation:
   methods:
@@ -158,7 +182,7 @@ fidelity:
     The identity of the paper in the truncated algebra A_N is stated in the free algebra itself: each exponential
     is its Taylor polynomial of degree N, and the difference of the two sides lies in the span of the words of
     length greater than N. Theorem 1.1 is stated with a != 0 and |arg a| <= theta, as the paper states it; in Theorems
-    2.1, 5.3, 6.1, 7.1 and 8.1 the sector is written Re z > 0, |Im z| <= eps Re z, which is |arg z| <= theta for
+    2.1, 5.3, 6.1, 6.7, 7.1 and 8.1 the sector is written Re z > 0, |Im z| <= eps Re z, which is |arg z| <= theta for
     eps = tan theta by sector_iff_arg. Letters are indexed by Fin k, from 0, with k = p + 1. The least number
     of stages s_p(N, theta) of the paper is not a Lean object: each lower bound is stated for every solution, each
     upper bound as the existence of a solution with s stages. The flows of Definition 1.5 of arXiv 2407.02127 are
@@ -176,7 +200,7 @@ alignment:
       module: "PositiveSplitting/Stages/Main.lean"
       status: proved
     - source: "Theorem 1.1"
-      lean: "PositiveSplitting.stages_liminf_two_arg"
+      lean: "PositiveSplitting.stages_liminf_kappa_arg"
       module: "PositiveSplitting/Stages/Main.lean"
       status: proved
     - source: "Theorem 1.1"
@@ -403,6 +427,10 @@ alignment:
       module: "PositiveSplitting/Stages/Main.lean"
       status: proved
     - source: "Theorem 6.1"
+      lean: "PositiveSplitting.stages_liminf_two_arg"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 6.1"
       lean: "PositiveSplitting.Stages.lower_core"
       module: "PositiveSplitting/Stages/Lower.lean"
       status: proved
@@ -457,6 +485,78 @@ alignment:
     - source: "Lemma 6.5"
       lean: "PositiveSplitting.Stages.l2_function_bound"
       module: "PositiveSplitting/Stages/L2Fun.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.integral_sq_le_of_moments"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.integral_sq_attained"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.M1.m1_bound"
+      module: "PositiveSplitting/Stages/M1/Density.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.M1.m1_bound_N"
+      module: "PositiveSplitting/Stages/M1/Density.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.M1.bb_bound"
+      module: "PositiveSplitting/Stages/M1/Max.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.M1.b3"
+      module: "PositiveSplitting/Stages/M1/B3.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.M1.stationary_bound"
+      module: "PositiveSplitting/Stages/M1/Arcs.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.M1.m3_value"
+      module: "PositiveSplitting/Stages/M1/Small.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.M1.m4_value"
+      module: "PositiveSplitting/Stages/M1/Small.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.M1.infeasible_small"
+      module: "PositiveSplitting/Stages/M1/Small.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.M1.zig_order"
+      module: "PositiveSplitting/Stages/M1/Zig.lean"
+      status: proved
+    - source: "Lemma 6.6"
+      lean: "PositiveSplitting.M1.m1_attained"
+      module: "PositiveSplitting/Stages/M1/Attain.lean"
+      status: proved
+    - source: "Theorem 6.7"
+      lean: "PositiveSplitting.stages_liminf_kappa"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 6.7"
+      lean: "PositiveSplitting.M1.stages_liminf_kappa_aux"
+      module: "PositiveSplitting/Stages/M1/L2mCore.lean"
+      status: proved
+    - source: "Theorem 6.7"
+      lean: "PositiveSplitting.M1.stages_lower_m_aux"
+      module: "PositiveSplitting/Stages/M1/L2mCore.lean"
+      status: proved
+    - source: "Theorem 6.7"
+      lean: "PositiveSplitting.M1.lower_m_core"
+      module: "PositiveSplitting/Stages/M1/L2mCore.lean"
+      status: proved
+    - source: "Theorem 6.7"
+      lean: "PositiveSplitting.M1.l2m_arith"
+      module: "PositiveSplitting/Stages/M1/L2mCore.lean"
+      status: proved
+    - source: "Theorem 6.7"
+      lean: "PositiveSplitting.M1.l2m_function_bound"
+      module: "PositiveSplitting/Stages/M1/L2mFun.lean"
       status: proved
     - source: "Theorem 7.1"
       lean: "PositiveSplitting.stages_upper"

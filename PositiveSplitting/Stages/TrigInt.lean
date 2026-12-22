@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 @[expose] public section
 
 /-!
-# Closed forms and signs for the constrained Rayleigh bound (L2(e))
+# Closed forms and signs for the constrained Rayleigh bound
 
 Lemma 6.4 of the paper.
 The multiplier functions on `[0, 2]` are `φ0 ρ = cos (y (ρ - 1)) - cos y` and

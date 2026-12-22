@@ -21,3 +21,7 @@ import PositiveSplitting.Solution
 #print axioms PositiveSplitting.stages_liminf_two_arg
 #print axioms PositiveSplitting.stages_upper_every_arg
 #print axioms PositiveSplitting.stages_upper_lim_arg
+#print axioms PositiveSplitting.integral_sq_le_of_moments
+#print axioms PositiveSplitting.integral_sq_attained
+#print axioms PositiveSplitting.stages_liminf_kappa
+#print axioms PositiveSplitting.stages_liminf_kappa_arg

@@ -18,10 +18,12 @@ open Lean Meta in
       ``PositiveSplitting.flow_sector_splitting, ``PositiveSplitting.flow_positive_splitting,
       ``PositiveSplitting.IsLocalFlow.unique, ``PositiveSplitting.exists_isLocalFlow,
       ``PositiveSplitting.sector_iff_arg, ``PositiveSplitting.stages_lower, ``PositiveSplitting.stages_lower_arg,
-      ``PositiveSplitting.stages_lower_two, ``PositiveSplitting.stages_liminf_two,
-      ``PositiveSplitting.stages_upper, ``PositiveSplitting.stages_upper_eps, ``PositiveSplitting.stages_upper_lim,
+      ``PositiveSplitting.stages_lower_two, ``PositiveSplitting.stages_liminf_two, ``PositiveSplitting.stages_upper,
+      ``PositiveSplitting.stages_upper_eps, ``PositiveSplitting.stages_upper_lim,
       ``PositiveSplitting.stages_upper_every, ``PositiveSplitting.stages_liminf_two_arg,
-      ``PositiveSplitting.stages_upper_every_arg, ``PositiveSplitting.stages_upper_lim_arg] do
+      ``PositiveSplitting.stages_upper_every_arg, ``PositiveSplitting.stages_upper_lim_arg,
+      ``PositiveSplitting.integral_sq_le_of_moments, ``PositiveSplitting.integral_sq_attained,
+      ``PositiveSplitting.stages_liminf_kappa, ``PositiveSplitting.stages_liminf_kappa_arg] do
     for a in ← collectAxioms n do
       unless axs.contains a do axs := axs.push a
   IO.println s!"hypotheses {hyps}"

@@ -11,7 +11,7 @@ public import PositiveSplitting.Stages.TanBound
 @[expose] public section
 
 /-!
-# The constrained Rayleigh bound (L2(e))
+# The constrained Rayleigh bound
 
 Lemma 6.4 of the paper.
 

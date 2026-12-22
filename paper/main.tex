@@ -45,8 +45,8 @@
 \DeclareUrlCommand\decl{\urlstyle{tt}}
 
 % The constants of the stage counts at order 3, one place for the whole paper (Theorem 1.1, Table 1,
-% Sections 6, 7 and 10). The abstract repeats the two asymptotic constants rounded to three decimals.
-%   lower, as theta -> 0 and in the explicit bound: Theorem 6.1 (stages_lower_two, stages_liminf_two),
+% Sections 6, 7 and 10).
+%   lower, in the explicit bound and as theta -> 0: Theorem 6.1 (stages_lower_two, stages_liminf_two),
 %     with \Ca and \Cb;
 %   upper, for every n >= 3: Theorem 7.1(i), (ii) (stages_upper, stages_upper_eps);
 %   upper, as theta -> 0: Theorem 7.1(iii) (stages_upper_lim).
@@ -55,8 +55,7 @@
 \newcommand{\Cb}{4.1144}
 \newcommand{\upperU}{1.536129812}
 \newcommand{\upperkappa}{1.436745}
-% the same, rounded to three decimals (down for the lower, up for the upper constant), for Table 1
-\newcommand{\lowerkappatab}{1.297}
+% the upper constant as theta -> 0, rounded up to three decimals, for Table 1
 \newcommand{\upperkappatab}{1.437}
 
 \newcommand{\C}{\mathbb{C}}
@@ -81,7 +80,7 @@
 {\em Key words and phrases.} Splitting methods; complex coefficients; positive real part; order conditions; number of stages; free associative algebra; convex cones; Lean~4.}
 
 \begin{abstract}
-A splitting method approximates the flow of a sum of vector fields by a composition of flows of the summands, each run for a complex multiple of the time step. For parabolic problems these multiples must lie in a sector $\lvert\arg z\rvert\le\theta$ around the positive axis. We prove that for every number of summands and every order there are such methods in every sector, and that from order $3$ on the least number of stages they need is of the order of $1/\theta$. A method of order at least $3$ needs at least $1/(2\sin\theta)$ stages, and at least $1.297/\theta$ for small $\theta$. For each order, a constant times $1/\theta$ stages suffice; at order $3$ with two summands, $1.437/\theta$ stages suffice for small $\theta$. For two summands the existence answers a question of Beauchard, Busnot Laurent and Marbach. All theorems are proved in Lean~4.
+A splitting method approximates the flow of a sum of vector fields by a composition of flows of the summands, each run for a complex multiple of the time step. For parabolic problems these multiples must lie in a sector $\lvert\arg z\rvert\le\theta$ around the positive axis. We prove that for every number of summands and every order there are such methods in every sector, and that from order $3$ on the least number of stages they need is of the order of $1/\theta$. A method of order at least $3$ needs at least $1/(2\sin\theta)$ stages, and at least $1.435/\theta$ for small $\theta$. For each order, a constant times $1/\theta$ stages suffice; at order $3$ with two summands, $1.437/\theta$ stages suffice for small $\theta$. For two summands the existence answers a question of Beauchard, Busnot Laurent and Marbach. All theorems are proved in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -118,7 +117,7 @@ $10^\circ$ & $3$ & $246$ & none\\
 $1^\circ$ & $57$ & $246$ & none\\
 $0.1^\circ$ & $726$ & $902$ & none\\
 $0.01^\circ$ & $7414$ & $8856$ & none\\
-$\theta\to0$ & $\lowerkappatab/\theta$ & $\upperkappatab/\theta$ & none\\
+$\theta\to0$ & $1.435/\theta$ & $\upperkappatab/\theta$ & none\\
 \bottomrule
 \end{tabular}
 \vspace{6pt}
@@ -131,19 +130,22 @@ The order of a splitting method is a property of a product of exponentials of fo
 \begin{equation}\label{eq:main}
 \prod_{i=1}^{s} e^{a_{i,0}X_0}\,e^{a_{i,1}X_1}\cdots e^{a_{i,p}X_p}=e^{X_0+X_1+\cdots+X_p}\quad\text{in }\cA_N .
 \end{equation}
-Such coefficients give a method of order $N$ for all vector fields $f_0,\dots,f_p$ analytic near a point of a complex Banach space (Theorem~\ref{thm:flow}). For $0<\theta<\pi/2$, a \emph{$\theta$-method} is a solution of~\eqref{eq:main} with every $a_{i,j}$ nonzero and $\lvert\arg a_{i,j}\rvert\le\theta$, and $s_p(N,\theta)$ is the least number of stages of a $\theta$-method. It is finite for every $N$ and every $\theta$ (Theorem~\ref{thm:main}), and it does not decrease when $N$ grows. Parts~(i) and~(ii) of the next theorem bound it from below, and parts~(iii) and~(iv) from above.
+Such coefficients give a method of order $N$ for all vector fields $f_0,\dots,f_p$ analytic near a point of a complex Banach space (Theorem~\ref{thm:flow}). For $0<\theta<\pi/2$, a \emph{$\theta$-method} is a solution of~\eqref{eq:main} with every $a_{i,j}$ nonzero and $\lvert\arg a_{i,j}\rvert\le\theta$, and $s_p(N,\theta)$ is the least number of stages of a $\theta$-method. It is finite for every $N$ and every $\theta$ (Theorem~\ref{thm:main}), and it does not decrease when $N$ grows. Parts~(i) and~(ii) of the next theorem bound it from below, and parts~(iii) and~(iv) from above. Part~(ii) involves the number
+\[
+\kappa=\frac1{\sqrt{6\sqrt2-8}}=1.43549997\ldots
+\]
 
-\begin{theorem}\label{thm:stages}\lean{PositiveSplitting.stages_lower_arg, PositiveSplitting.stages_liminf_two_arg, PositiveSplitting.stages_upper_every_arg, PositiveSplitting.stages_upper_lim_arg}
+\begin{theorem}\label{thm:stages}\lean{PositiveSplitting.stages_lower_arg, PositiveSplitting.stages_liminf_kappa_arg, PositiveSplitting.stages_upper_every_arg, PositiveSplitting.stages_upper_lim_arg}
 Let $p\ge1$ and $N\ge1$ be integers.
 \begin{enumerate}[label=\textup{(\roman*)}]
 \item If $N\ge3$ and $0<\theta<\pi/2$, every $\theta$-method has $s\ge1/(2\sin\theta)$.
-\item If $N\ge3$, for every $\delta>0$ there is $\theta_0\in(0,\pi/2)$ such that, for every $\theta\in(0,\theta_0)$, every $\theta$-method has $s\ge(\lowerkappa-\delta)/\theta$.
+\item If $N\ge3$, for every $\delta>0$ there is $\theta_0\in(0,\pi/2)$ such that, for every $\theta\in(0,\theta_0)$, every $\theta$-method has $s\ge(\kappa-\delta)/\theta$.
 \item There is a real number $C$ such that, for every $\theta\in(0,\pi/2)$, some $\theta$-method has $s\le C/\theta$.
 \item If $p=1$ and $N=3$, for every $\delta>0$ there is $\theta_0\in(0,\pi/2)$ such that, for every $\theta\in(0,\theta_0)$, some $\theta$-method has $s\le(\upperkappa+\delta)/\theta$.
 \end{enumerate}
 \end{theorem}
 
-Sections~\ref{sec:lower} to~\ref{sec:upperN} prove these bounds in terms of the slope $\varepsilon=\tan\theta$ of the sector, some of them with explicit corrections: a lower bound for every $\varepsilon$ (Theorem~\ref{thm:lower}) and methods with $82\,n$ stages for every $n\ge3$ (Theorem~\ref{thm:upper3}); Lemma~\ref{lem:arg} turns them into bounds in the angle. The bound $1/(2\sin\theta)$ is the better lower bound above about $2.505^\circ$, where the two bounds cross, and that of Theorem~\ref{thm:lower}\textup{(ii)} at $\varepsilon=\tan\theta$ below. For $\theta=1^\circ$, a method of order $3$ for two operators needs at least $57$ stages, and $246$ suffice. Table~\ref{tab:stages} gives these bounds at other angles, from Theorems~\ref{thm:lower} and~\ref{thm:upper3} at $\varepsilon=\tan\theta$; its lower bounds hold at every order $N\ge3$ and for any number of operators, and its upper bounds come from Theorem~\ref{thm:upper3}\textup{(i)}, and as $\theta\to0$ from Theorem~\ref{thm:upper3}\textup{(iii)}, except at $30^\circ$, where the upper bound $3$ is a method of Auzinger, Hofstätter, Ketcheson and Koch. Among the methods with complex coefficients printed in the sources of Section~\ref{sec:related}, those with the smallest largest argument are, at order~$3$, this palindromic scheme with three stages and largest argument $27.724^\circ$ \cite[Section~5.1]{AHKK17}, with coefficients printed on Koch's web page \cite{KochSplit}, every other one being at $30^\circ$ or more; at order~$4$, the composition of four Strang steps of Prosen and Pi\v{z}orn \cite[Section~2]{PP06}, and of Castella, Chartier, Descombes and Vilmart \cite[Section~2.2.2 and Proposition~2.8]{CCDV09} and Hansen and Ostermann \cite[Section~2.2, Theorem~2.4 and Table~2]{HO09}, with five stages, one coefficient zero and largest argument $30^\circ$, and, with five stages and every coefficient nonzero, a palindromic scheme of Auzinger, Hofstätter, Ketcheson and Koch with largest argument $32.447^\circ$ \cite[Section~5.1]{AHKK17}.
+Sections~\ref{sec:lower} to~\ref{sec:upperN} prove these bounds in terms of the slope $\varepsilon=\tan\theta$ of the sector, some of them with explicit corrections: a lower bound for every $\varepsilon$ (Theorem~\ref{thm:lower}), its constant $\kappa$ as $\varepsilon\to0$, from the exact value of the extremal problem of Lemma~\ref{lem:M1} (Theorem~\ref{thm:kappa}), and methods with $82\,n$ stages for every $n\ge3$ (Theorem~\ref{thm:upper3}); Lemma~\ref{lem:arg} turns them into bounds in the angle. The bound $1/(2\sin\theta)$ is the better lower bound above about $2.505^\circ$, where the two bounds cross, and that of Theorem~\ref{thm:lower}\textup{(ii)} at $\varepsilon=\tan\theta$ below. So $\liminf_{\theta\to0}\theta\,s_p(N,\theta)\ge\kappa$ for every $N\ge3$; whether $\theta\,s_1(3,\theta)$ tends to $\kappa$ is Conjecture~\ref{conj:kappa}. For $\theta=1^\circ$, a method of order $3$ for two operators needs at least $57$ stages, and $246$ suffice. Table~\ref{tab:stages} gives these bounds at other angles, from Theorems~\ref{thm:lower} and~\ref{thm:upper3} at $\varepsilon=\tan\theta$, and as $\theta\to0$ from Theorem~\ref{thm:stages}, with $\kappa$ rounded down and $\upperkappa$ rounded up; its lower bounds hold at every order $N\ge3$ and for any number of operators, and its upper bounds come from Theorem~\ref{thm:upper3}\textup{(i)}, except at $30^\circ$, where the upper bound $3$ is a method of Auzinger, Hofstätter, Ketcheson and Koch. Among the methods with complex coefficients printed in the sources of Section~\ref{sec:related}, those with the smallest largest argument are, at order~$3$, this palindromic scheme with three stages and largest argument $27.724^\circ$ \cite[Section~5.1]{AHKK17}, with coefficients printed on Koch's web page \cite{KochSplit}, every other one being at $30^\circ$ or more; at order~$4$, the composition of four Strang steps of Prosen and Pi\v{z}orn \cite[Section~2]{PP06}, and of Castella, Chartier, Descombes and Vilmart \cite[Section~2.2.2 and Proposition~2.8]{CCDV09} and Hansen and Ostermann \cite[Section~2.2, Theorem~2.4 and Table~2]{HO09}, with five stages, one coefficient zero and largest argument $30^\circ$, and, with five stages and every coefficient nonzero, a palindromic scheme of Auzinger, Hofstätter, Ketcheson and Koch with largest argument $32.447^\circ$ \cite[Section~5.1]{AHKK17}.
 
 For two operators, Beauchard, Busnot Laurent and Marbach write $(\mathbb A,\mathbb B)$ for the methods whose coefficients on $f_0$ lie in $\mathbb A$ and whose coefficients on $f_1$ lie in $\mathbb B$, with $\C^+$ the open right half plane, and they ask the following question (their Definition~1.5 of a splitting method of order $N$ is recalled in Section~\ref{sec:flows}).
 
@@ -162,7 +164,7 @@ The proof has the following steps.
 \item Under that statement at order $m$, the errors of order $m$ fill a linear space (Lemma~\ref{lem:cone}, Section~\ref{sec:cone}).
 \item At order $1$ the statement is the Lie product formula, and the passage from $m$ to $m+1$ cancels the error of an approximation by dilated splitting products (Section~\ref{sec:induction}).
 \item The same coefficients satisfy the estimate of a splitting method of order $N$ for vector fields analytic at a point of a complex Banach space, with given local flows (Section~\ref{sec:flows}).
-\item The lower bounds (i) and (ii) of Theorem~\ref{thm:stages}, by the order conditions along the path of partial sums and a constrained Rayleigh quotient on an interval (Section~\ref{sec:lower}).
+\item The lower bounds (i) and (ii) of Theorem~\ref{thm:stages}, by the order conditions along the path of partial sums, a constrained Rayleigh quotient on an interval and the exact solution of an extremal problem for Lipschitz functions (Section~\ref{sec:lower}).
 \item The bound (iv), by an explicit family and a contraction (Section~\ref{sec:upper3}).
 \item The bound (iii), by relaxed products of order $N$, cells of real coefficients whose product is $1$, and the implicit function theorem; the section ends with the proof of Theorem~\ref{thm:stages} (Section~\ref{sec:upperN}).
 \end{enumerate}
@@ -320,7 +322,7 @@ For $b_0,\dots,b_p\in S$ and $n\ge1$, the product $\bigl(e^{b_0X_0/n}\cdots e^{b
 The induction step turns Lemma~\ref{lem:cone} into a decomposition with coefficients that tend to $0$, by the following lemma on convex cones.
 
 \begin{lemma}\label{lem:decomp}\lean{PositiveSplitting.cone_decomp}
-Let $U$ be a finite dimensional real vector space, $\cC\subseteq U$ a convex cone, that is, a set containing $0$ and stable under sums and under multiplication by nonnegative reals, and $W$ the span of $\cC$. If $-g\in\cl\cC$ for every $g\in\cC$, then there are $g_1,\dots,g_k\in\cC$ and continuous functions $\kappa_1,\dots,\kappa_k\colon W\to[0,\infty)$ with $\kappa_i(0)=0$ such that $w=\sum_{i=1}^{k}\kappa_i(w)g_i$ for every $w\in W$.
+Let $U$ be a finite dimensional real vector space, $\cC\subseteq U$ a convex cone, that is, a set containing $0$ and stable under sums and under multiplication by nonnegative reals, and $W$ the span of $\cC$. If $-g\in\cl\cC$ for every $g\in\cC$, then there are $g_1,\dots,g_k\in\cC$ and continuous functions $\varsigma_1,\dots,\varsigma_k\colon W\to[0,\infty)$ with $\varsigma_i(0)=0$ such that $w=\sum_{i=1}^{k}\varsigma_i(w)g_i$ for every $w\in W$.
 \end{lemma}
 
 \begin{proof}
@@ -338,13 +340,13 @@ Let $m\ge1$. Then $A(m)$ implies $A(m+1)$.
 \end{lemma}
 
 \begin{proof}
-Let $W$ be the span of $\cC_m$. By Lemma~\ref{lem:cone}, Lemma~\ref{lem:decomp} applies to $\cC_m$ and gives $g_1,\dots,g_k\in\cC_m$ and continuous functions $\kappa_i$. Each $g_i$ is a combination with nonnegative coefficients of errors of splitting products of order $m$ and real time $c>0$; expanding them, and multiplying the $\kappa_i$ by these coefficients, gives splitting products $Q_1,\dots,Q_k$ of order $m$ and real times $c_1,\dots,c_k>0$, and continuous $\kappa_i\colon W\to[0,\infty)$ with $\kappa_i(0)=0$, such that $w=\sum_i\kappa_i(w)\,\Delta(Q_i)$ for every $w\in W$.
+Let $W$ be the span of $\cC_m$. By Lemma~\ref{lem:cone}, Lemma~\ref{lem:decomp} applies to $\cC_m$ and gives $g_1,\dots,g_k\in\cC_m$ and continuous functions $\varsigma_i$. Each $g_i$ is a combination with nonnegative coefficients of errors of splitting products of order $m$ and real time $c>0$; expanding them, and multiplying the $\varsigma_i$ by these coefficients, gives splitting products $Q_1,\dots,Q_k$ of order $m$ and real times $c_1,\dots,c_k>0$, and continuous $\varsigma_i\colon W\to[0,\infty)$ with $\varsigma_i(0)=0$, such that $w=\sum_i\varsigma_i(w)\,\Delta(Q_i)$ for every $w\in W$.
 
-Let $R$ be a relaxed product of order $m+1$ and time $c>0$. It has order $m$, so by $A(m)$ there are splitting products $P_n$ of order $m$ and time $c$ with $P_n\to R$. Then $\Delta(P_n)\to \Delta(R)=0$, and $w_n=-\Delta(P_n)$ lies in $W$. Put $\lambda_{n,i}=\kappa_i(w_n)^{1/(m+1)}\ge0$, which tends to $0$, and
+Let $R$ be a relaxed product of order $m+1$ and time $c>0$. It has order $m$, so by $A(m)$ there are splitting products $P_n$ of order $m$ and time $c$ with $P_n\to R$. Then $\Delta(P_n)\to \Delta(R)=0$, and $w_n=-\Delta(P_n)$ lies in $W$. Put $\lambda_{n,i}=\varsigma_i(w_n)^{1/(m+1)}\ge0$, which tends to $0$, and
 \[
 P'_n=P_n\,\delta_{\lambda_{n,1}}(Q_1)\cdots\delta_{\lambda_{n,k}}(Q_k).
 \]
-By Lemmas~\ref{lem:subst}(i) and~\ref{lem:add}, $P'_n$ is a splitting product of order $m$, time $c'_n=c+\sum_i\lambda_{n,i}c_i$ and error $\Delta(P_n)+\sum_i\kappa_i(w_n)\Delta(Q_i)=\Delta(P_n)+w_n=0$, so it has order $m+1$. Since $\delta_{\lambda}(Q_i)\to\delta_0(Q_i)=1$ as $\lambda\to0$, $P'_n\to R$, and the real numbers $c'_n\ge c$ tend to $c$. Finally $\delta_{c/c'_n}(P'_n)$ is a splitting product of order $m+1$ and time $c$, and by continuity of $(\lambda,x)\mapsto\delta_\lambda(x)$ it tends to $\delta_1(R)=R$. This is \decl{PositiveSplitting.claimA_succ} in the formalization.
+By Lemmas~\ref{lem:subst}(i) and~\ref{lem:add}, $P'_n$ is a splitting product of order $m$, time $c'_n=c+\sum_i\lambda_{n,i}c_i$ and error $\Delta(P_n)+\sum_i\varsigma_i(w_n)\Delta(Q_i)=\Delta(P_n)+w_n=0$, so it has order $m+1$. Since $\delta_{\lambda}(Q_i)\to\delta_0(Q_i)=1$ as $\lambda\to0$, $P'_n\to R$, and the real numbers $c'_n\ge c$ tend to $c$. Finally $\delta_{c/c'_n}(P'_n)$ is a splitting product of order $m+1$ and time $c$, and by continuity of $(\lambda,x)\mapsto\delta_\lambda(x)$ it tends to $\delta_1(R)=R$. This is \decl{PositiveSplitting.claimA_succ} in the formalization.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:A}]
@@ -443,13 +445,13 @@ This section proves the lower bounds in terms of the slope of the sector, from w
 \]
 the set of the nonzero $z$ with $\lvert\arg z\rvert\le\arctan\varepsilon$ (Lemma~\ref{lem:arg}).
 
-\begin{theorem}\label{thm:lower}\lean{PositiveSplitting.stages_lower, PositiveSplitting.stages_lower_two, PositiveSplitting.stages_liminf_two, PositiveSplitting.Stages.lower_core, PositiveSplitting.Stages.lower_two_core}
+\begin{theorem}\label{thm:lower}\lean{PositiveSplitting.stages_lower, PositiveSplitting.stages_lower_two, PositiveSplitting.stages_liminf_two, PositiveSplitting.stages_liminf_two_arg, PositiveSplitting.Stages.lower_core, PositiveSplitting.Stages.lower_two_core}
 Let $p\ge1$ and $N\ge3$ be integers, $\varepsilon>0$, and let $a_{i,j}\in\Sigma_\varepsilon$, for $1\le i\le s$ and $0\le j\le p$, satisfy~\eqref{eq:main}. Put $K=\varepsilon+\sqrt{1+\varepsilon^2}$. Then
 \begin{enumerate}[label=\textup{(\roman*)}]
 \item $s\ge\sqrt{1+\varepsilon^2}/(2\varepsilon)$;
 \item $s\ge\dfrac12+\lowerkappa\,\dfrac{1-\Ca\,K\varepsilon-\Cb\,\varepsilon^2}{K\varepsilon}$.
 \end{enumerate}
-Moreover, for every $\delta>0$ there is $\varepsilon_*>0$ such that, for every $\varepsilon\in(0,\varepsilon_*)$, every family as above has $s\ge(\lowerkappa-\delta)/\varepsilon$.
+Moreover, for every $\delta>0$ there is $\varepsilon_*>0$ such that, for every $\varepsilon\in(0,\varepsilon_*)$, every family as above has $s\ge(\lowerkappa-\delta)/\varepsilon$, and there is $\theta_0\in(0,\pi/2)$ such that, for every $\theta\in(0,\theta_0)$, every $\theta$-method has $s\ge(\lowerkappa-\delta)/\theta$.
 \end{theorem}
 
 With $\varepsilon=\tan\theta$, $\sqrt{1+\varepsilon^2}/\varepsilon=1/\sin\theta$ and $K=(1+\sin\theta)/\cos\theta$. Bound~(i) uses the real part of one condition of order~$3$; bound~(ii) uses two more conditions and a constrained Rayleigh quotient (Lemma~\ref{lem:rayleigh}) and is the better one below about $2.505^\circ$, where the two bounds cross (Section~\ref{sec:intro}).
@@ -602,10 +604,102 @@ so $2s-1\ge\frac{y_R}{\sqrt3}\,\frac{1-\Ca K\varepsilon-\Cb\varepsilon^2}{K\vare
 \end{proof}
 
 \begin{proof}[Proof of the last statement of Theorem~\ref{thm:lower}]
-Take $\varepsilon_*=\min(1,\delta/100)$; if $\delta\ge\lowerkappa$ there is nothing to prove, so let $\delta<\lowerkappa$ and $\varepsilon<\varepsilon_*$. Then $K\le1+2\varepsilon$ and $1-\Ca K\varepsilon-\Cb\varepsilon^2\ge1-(3\Ca+\Cb)\varepsilon\ge1-44\,\varepsilon>0$, so~(ii) gives $s\ge\lowerkappa(1-44\,\varepsilon)(1-2\varepsilon)/\varepsilon\ge(\lowerkappa-60\,\varepsilon)/\varepsilon\ge(\lowerkappa-\delta)/\varepsilon$. This is \decl{PositiveSplitting.stages_liminf_two} in the formalization.
+Take $\varepsilon_*=\min(1,\delta/100)$; if $\delta\ge\lowerkappa$ there is nothing to prove, so let $\delta<\lowerkappa$ and $\varepsilon<\varepsilon_*$. Then $K\le1+2\varepsilon$ and $1-\Ca K\varepsilon-\Cb\varepsilon^2\ge1-(3\Ca+\Cb)\varepsilon\ge1-44\,\varepsilon>0$, so~(ii) gives $s\ge\lowerkappa(1-44\,\varepsilon)(1-2\varepsilon)/\varepsilon\ge(\lowerkappa-60\,\varepsilon)/\varepsilon\ge(\lowerkappa-\delta)/\varepsilon$. This is \decl{PositiveSplitting.stages_liminf_two} in the formalization. In the angle, let again $\delta<\lowerkappa$, and take $\theta_0\in(0,\pi/2)$ with $\tan\theta_0<\min(1,\delta/200)$, the $\varepsilon_*$ of $\delta/2$, and $(\lowerkappa-\delta/2)\,\theta\ge(\lowerkappa-\delta)\tan\theta$ for every $\theta\in(0,\theta_0)$, which is possible since $\tan\theta/\theta\to1$. By Lemma~\ref{lem:arg} a $\theta$-method has its coefficients in $\Sigma_{\tan\theta}$, so $s\ge(\lowerkappa-\delta/2)/\tan\theta\ge(\lowerkappa-\delta)/\theta$. This is \decl{PositiveSplitting.stages_liminf_two_arg} in the formalization.
 \end{proof}
 
-The constant $\lowerkappa$ is $y_R/(2\sqrt3)$ rounded down. The two moment conditions improve the constant $\frac12$ of~(i) by the factor $y_R/\sqrt3=2.59$: without them the excursion $D_i$ could be a tent of height $\varepsilon$, with them it must change sign twice.
+The constant $\lowerkappa$ is $y_R/(2\sqrt3)$ rounded down. The two moment conditions improve the constant $\frac12$ of~(i) by the factor $y_R/\sqrt3=2.59$: without them the excursion $D_i$ could be a tent of height $\varepsilon$, with them it must change sign twice. The next subsection replaces the constant $\lowerkappa$ by $\kappa$.
+
+\subsection{The constant \texorpdfstring{$\kappa$}{kappa}}
+The proof of Lemma~\ref{lem:l2f} uses of $h$ only $h(0)=h(2)=0$ and the two moment conditions, and bounds its norm through the norm of $h'$ in $L^2$ by Lemma~\ref{lem:rayleigh}. In the proof of Theorem~\ref{thm:lower}\textup{(ii)}, what is known of $h'$ is a bound on its absolute value, which at leading order in $\varepsilon$ is $\varepsilon$. The sharp bound on the norm of $h$ under these conditions is the following extremal problem, which the proof of Theorem~\ref{thm:kappa} uses.
+
+\begin{lemma}\label{lem:M1}\lean{PositiveSplitting.integral_sq_le_of_moments, PositiveSplitting.integral_sq_attained, PositiveSplitting.M1.m1_bound, PositiveSplitting.M1.m1_bound_N, PositiveSplitting.M1.bb_bound, PositiveSplitting.M1.b3, PositiveSplitting.M1.stationary_bound, PositiveSplitting.M1.m3_value, PositiveSplitting.M1.m4_value, PositiveSplitting.M1.infeasible_small, PositiveSplitting.M1.zig_order, PositiveSplitting.M1.m1_attained}
+Let $g\colon\R\to\R$ be $1$-Lipschitz with $g(0)=g(1)=0$ and $\int_0^1g=\int_0^1t\,g(t)\,dt=0$. Then
+\[
+\int_0^1g^2\le\frac{3\sqrt2-4}{24}.
+\]
+Equality holds for the function $g$ with $g(t)=0$ for $t\le0$, slopes $1,-1,1,-1$ on the intervals of $[0,1]$ cut at $(2-\sqrt2)/4$, $\frac12$ and $(2+\sqrt2)/4$, and $g(t)=0$ for $t\ge1$.
+\end{lemma}
+
+Call a function \emph{admissible} if it satisfies the hypotheses of Lemma~\ref{lem:M1}, and write $J(g)=\int_0^1g^2$. The proof reduces the problem to functions with finitely many changes of slope, then solves it among them with Lagrange multipliers.
+
+For an integer $\nu\ge0$, $\eta\in\{1,-1\}$ and switches $0\le\zeta_0\le\zeta_1\le\cdots\le\zeta_{\nu-1}\le1$, the \emph{profile}
+\[
+Z_{\eta,\zeta}(t)=\eta\Bigl(t-2\sum_{i=0}^{\nu-1}(-1)^i(t-\zeta_i)^+\Bigr)
+\]
+has slope $\eta$ on $[0,\zeta_0]$, then slopes $-\eta,\eta,\dots$, changing at each $\zeta_i$; it is $1$-Lipschitz and $Z_{\eta,\zeta}(0)=0$. Its value at $1$, $\int_0^1Z_{\eta,\zeta}$ and $\int_0^1tZ_{\eta,\zeta}$ are $\eta\,\Phi_1(\zeta)$, $\eta\,\Phi_2(\zeta)$ and $\eta\,\Phi_3(\zeta)$, where
+\[
+\Phi_1=1-2\sum_i(-1)^i(1-\zeta_i),\qquad\Phi_2=\frac12-\sum_i(-1)^i(1-\zeta_i)^2,\qquad\Phi_3=\frac13-\sum_i(-1)^i\frac{(1-\zeta_i)^2(2+\zeta_i)}3 ;
+\]
+call the profile \emph{feasible} when $\Phi_1=\Phi_2=\Phi_3=0$, that is, when it is admissible on $[0,1]$. With $u=Z'_{\eta,\zeta}=\pm1$ and integrations by parts, feasibility says that $u$ is orthogonal on $[0,1]$ to the polynomials of degree at most $2$; on the switches it reads
+\begin{equation}\label{eq:switchmoments}
+\sum_{i=0}^{\nu-1}(-1)^i\zeta_i^k=-\frac{(-1)^\nu}2\qquad(k=1,2,3).
+\end{equation}
+
+\begin{proof}[Proof of Lemma~\ref{lem:M1}]
+\emph{(a) Reduction to feasible profiles.} Let $g$ be admissible, $0<\delta<1$, and $H$ a multiple of $4$. Let $g_H$ be the function that is affine on each cell $[r/H,(r+1)/H]$, for $0\le r<H$, and equal to $g$ at the grid points; its slopes are difference quotients of $g$, so they lie in $[-1,1]$, and $\lvert g_H-g\rvert\le1/H$. Let $Y_1(t)=\min(t,1-t)$ and let $Y_2$ be the hat of height $\frac14$ on $[0,\frac12]$ minus the hat of height $\frac14$ on $[\frac12,1]$; then $\int_0^1Y_1=\frac14$, $\int_0^1tY_1=\frac18$, $\int_0^1Y_2=0$, $\int_0^1tY_2=-\frac1{32}$, a system of determinant $-\frac1{128}\ne0$. So there are $\gamma_1,\gamma_2=O(1/H)$ for which $(1-\delta)g_H+\gamma_1Y_1+\gamma_2Y_2$ has both moments zero. It vanishes at $0$ and $1$, is affine on every cell, since the kinks of $Y_1$ and $Y_2$ lie on the grid, and its slopes are at most $1-\delta+\lvert\gamma_1\rvert+\lvert\gamma_2\rvert\le1$ for $H$ large. It is within $\delta\sup\lvert g\rvert+O(1/H)$ of $g$.
+
+Now replace the segment on each cell $[r/H,(r+1)/H]$, of slope $\chi\in[-1,1]$, by a zigzag. Put $\omega=(1+\chi)/2\in[0,1]$ and
+\[
+\varsigma_2=\frac{2-\omega}3,\qquad \varsigma_1,\varsigma_3=\frac{\omega+1}3\mp\sqrt{\frac{(\omega+1)(2-\omega)}{18}} ,
+\]
+so that $\varsigma_1+\varsigma_3=\frac23(\omega+1)$ and $\varsigma_1\varsigma_3=\frac16\omega(\omega+1)$. Then $\varsigma_1^k-\varsigma_2^k+\varsigma_3^k=\omega$ for $k=1,2,3$, and $0\le\varsigma_1\le\varsigma_2\le\varsigma_3\le1$, since $\varsigma_1+\varsigma_3\ge0$, $\varsigma_1\varsigma_3\ge0$, and, with $\bar\varsigma=(\varsigma_1+\varsigma_3)/2$, $\bigl(\frac{\varsigma_3-\varsigma_1}2\bigr)^2-(\varsigma_2-\bar\varsigma)^2=\frac12\omega(1-\omega)$ and $(1-\bar\varsigma)^2-\bigl(\frac{\varsigma_3-\varsigma_1}2\bigr)^2=\frac16(2-\omega)(1-\omega)$. The function with slopes $1,-1,1,-1$ on the cell, switching at the fractions $\varsigma_1$, $\varsigma_2$, $\varsigma_3$ of the cell, has a slope whose integrals against the monomials of degree $k-1$ in the position in the cell, scaled to $[0,1]$, are $\frac1k\bigl(2(\varsigma_1^k-\varsigma_2^k+\varsigma_3^k)-1\bigr)=\frac{\chi}k$ for $k=1,2,3$, those of the slope $\chi$; integrating by parts, it has the same value at the end of the cell, the same integral and the same first moment as the segment. Doing this on every cell gives a feasible profile $Z_{1,\zeta}$ with $4H-1$ switches, within $1/H$ of the affine function. Since $\lvert J(f)-J(f')\rvert\le\sup\lvert f-f'\rvert\,(\sup\lvert f\rvert+\sup\lvert f'\rvert)$, it follows that $J(g)$ is at most the supremum of $J$ over feasible profiles, and it remains to show $J(Z)\le(3\sqrt2-4)/24$ for every feasible profile $Z$.
+
+\emph{(b) A maximum.} Fix $\nu\ge3$. The feasible pairs $(\eta,\zeta)$, with $\zeta$ nondecreasing in $[0,1]^\nu$, form a compact set on which $J$ is continuous; take a maximizer. A switch at $1$ does not change the profile on $[0,1]$, a switch at $0$ can be removed by changing $\eta$ into $-\eta$, and two equal consecutive switches cancel in the formula. So the profile of the maximizer is $Z=Z_{\eta,\zeta}$ for $m\le\nu$ distinct switches $0<\zeta_0<\cdots<\zeta_{m-1}<1$. If $m\le2$, then $u=Z'$ is $\pm1$ times the sign of $\prod_i(t-\zeta_i)$, a polynomial of degree at most $2$ against which $u$ has a nonzero integral, so the profile is not feasible; hence $m\ge3$. Appending $\nu-m$ switches at $1$ to any feasible increasing $m$-tuple in $(0,1)$ gives a feasible $\nu$-tuple with the same profile, so $\zeta$ is a local maximum of $J$ under the three constraints $\Phi_1=\Phi_2=\Phi_3=0$ on the open set of increasing $m$-tuples of $(0,1)$.
+
+\emph{(c) Multipliers.} Replacing $Z$ by $-Z$, take $\eta=1$. On that open set $J$ and the constraints are polynomials in $\zeta$. With $G(t)=\int_0^tZ$,
+\[
+\frac{\partial J}{\partial\zeta_i}=4(-1)^i\bigl(G(1)-G(\zeta_i)\bigr),
+\]
+and the gradients of $\Phi_1$, $\Phi_2$ and $\Phi_3$ have coordinates $2(-1)^i$, $2(-1)^i(1-\zeta_i)$ and $(-1)^i(1-\zeta_i^2)$. By the multiplier rule of Lagrange in the form of Fritz John \cite{John48}, there are $(\Lambda_0,\dots,\Lambda_3)\ne0$ with $\Lambda_0\nabla J=\Lambda_1\nabla\Phi_1+\Lambda_2\nabla\Phi_2+\Lambda_3\nabla\Phi_3$. If $\Lambda_0=0$, a polynomial of degree at most $2$ vanishes at the $m\ge3$ points $\zeta_i$, so $\Lambda_1=\Lambda_2=\Lambda_3=0$; hence $\Lambda_0\ne0$, and there is a polynomial $q$ of degree at most $2$ with $G(\zeta_i)=q(\zeta_i)$ for every $i$. So $\Psi=q-G$ vanishes at every switch; it is $C^1$, with $\Psi'=q'-Z$, and $\Psi''=\Omega-u$ on each arc between switches, where $\Omega=q''$ is a constant.
+
+\emph{(d) The arcs.} On an interior arc $[\zeta_i,\zeta_{i+1}]$, of length $\ell_i$ and slope $u_i$, $\Psi$ is the quadratic with zeros at both ends and second derivative $\Omega-u_i$, so $\Psi'(\zeta_{i+1})=-\Psi'(\zeta_i)=(\Omega-u_i)\ell_i/2$. Continuity of $\Psi'$ at an interior switch, between an arc with $u=1$ and an arc with $u=-1$, gives $(1-\Omega)\ell=(1+\Omega)\ell'$; hence $\lvert\Omega\rvert<1$, all interior arcs of slope $1$ have one length $x$, all interior arcs of slope $-1$ one length $y$, and
+\[
+(1-\Omega)x=(1+\Omega)y=2v,\qquad v=\frac{xy}{x+y}.
+\]
+The same continuity at $\zeta_0$ and at $\zeta_{m-1}$ shows that on an end arc, of length $l$ and slope $u$, $\Psi$ is a quadratic with second derivative $\Omega-u$ whose other zero is at distance $L$ from the switch, where $L$ is $x$ or $y$ according as $u=1$ or $u=-1$. Integrating by parts, with $Z(0)=Z(1)=0$ and $\int_0^1Z\,q'=0$ by feasibility,
+\[
+J(Z)=\int_0^1Z^2=\int_0^1u\,\Psi .
+\]
+On each arc $1-u\Omega>0$. An interior arc of length $L$ contributes $(1-u\Omega)L^3/12$; an end arc contributes $\frac{1-u\Omega}{12}l^2(3L-2l)$, and
+\[
+\frac98\,\frac{(1-u\Omega)L^2}{12}\,l-\frac{1-u\Omega}{12}\,l^2(3L-2l)=\frac{1-u\Omega}{6}\,l\Bigl(l-\frac34L\Bigr)^2\ge0 .
+\]
+Since $(1-u\Omega)L^2$ is $(1-\Omega)x^2=2vx$ or $(1+\Omega)y^2=2vy$, every arc contributes at most $\frac98\cdot\frac{2v}{12}\max(x,y)$ times its length, and the lengths add up to $1$:
+\[
+J(Z)\le\frac3{16}\,v\max(x,y)=\frac3{16}\,\frac{xy\max(x,y)}{x+y}\le\frac{(x+y)^2}{36},
+\]
+the last step since $xy^2\le\frac4{27}(x+y)^3$. If $m\ge5$, there are at least four interior arcs, two of each slope, so $2(x+y)\le1$ and $J(Z)\le\frac1{144}$.
+
+\emph{(e) Three and four switches.} If $m=3$, \eqref{eq:switchmoments} reads $\zeta_0-\zeta_1+\zeta_2=\zeta_0^2-\zeta_1^2+\zeta_2^2=\zeta_0^3-\zeta_1^3+\zeta_2^3=\frac12$. With $W_1=\zeta_0+\zeta_2$ and $W_2=\zeta_0\zeta_2$, the first gives $\zeta_1=W_1-\frac12$, the second $W_2=\frac12(W_1-\frac34)$, and the third $\frac38W_1+\frac18=\frac12$; so $W_1=1$, $\zeta_1=\frac12$, $W_2=\frac18$, and $\zeta_0,\zeta_2=(2\mp\sqrt2)/4$. This is the profile of the statement for $\eta=1$, and $J(Z)=(3\sqrt2-4)/24$. If $m=4$, the two interior arcs of the same slope have one length $d$ by (d), and \eqref{eq:switchmoments} gives $2d=\frac12$, then $\zeta_0+\zeta_2=\frac34$ and $\zeta_0^2+\zeta_2^2=\frac7{16}$; so $\zeta_0,\zeta_2=(3\mp\sqrt5)/8$, $\zeta_1,\zeta_3=(5\mp\sqrt5)/8$, and $J(Z)=\frac7{48}-\frac{\sqrt5}{16}$.
+
+\emph{(f) Conclusion.} The maximum over $\nu$ switches is one of $(3\sqrt2-4)/24$, $\frac7{48}-\frac{\sqrt5}{16}$ and a number at most $\frac1{144}$. Now $\frac7{48}-\frac{\sqrt5}{16}<\frac{3\sqrt2-4}{24}$ is $15<6\sqrt2+3\sqrt5$, and $\frac1{144}<\frac{3\sqrt2-4}{24}$ is $\frac{625}{36}<18$. So $J(Z)\le(3\sqrt2-4)/24$ for every feasible profile, hence $J(g)\le(3\sqrt2-4)/24$ by (a), and the profile of (e) with three switches attains the value. This is \decl{PositiveSplitting.integral_sq_le_of_moments} in the formalization.
+\end{proof}
+
+The equality case is \decl{PositiveSplitting.integral_sq_attained} in the formalization, whose proof takes for $g$ the profile with three switches.
+
+The angle and the slope of the sector enter the next theorem through $\varepsilon$ only, as in Theorem~\ref{thm:lower}; Theorem~\ref{thm:stages}\textup{(ii)} is its reading in the angle.
+
+\begin{theorem}\label{thm:kappa}\lean{PositiveSplitting.stages_liminf_kappa, PositiveSplitting.M1.stages_liminf_kappa_aux, PositiveSplitting.M1.stages_lower_m_aux, PositiveSplitting.M1.lower_m_core, PositiveSplitting.M1.l2m_arith, PositiveSplitting.M1.l2m_function_bound}
+Let $p\ge1$ and $N\ge3$ be integers. For every $\delta>0$ there is $\varepsilon_*>0$ such that, for every $\varepsilon\in(0,\varepsilon_*)$, every family $a_{i,j}\in\Sigma_\varepsilon$, for $1\le i\le s$ and $0\le j\le p$, that satisfies~\eqref{eq:main} has $s\ge(\kappa-\delta)/\varepsilon$, where $\kappa=1/\sqrt{6\sqrt2-8}$ and $\Sigma_\varepsilon$ is the sector of the beginning of this section.
+\end{theorem}
+
+\begin{proof}
+Keep the notation of the proof of Theorem~\ref{thm:lower}\textup{(ii)}, with $f=D_i$ on $[0,2]$, the moments $\varepsilon_0$, $\varepsilon_1$ and their bounds, $\alpha=\frac34\varepsilon_0$, $\beta=\frac{15}4(\varepsilon_1-\varepsilon_0)$ and $h=f-\alpha\psi_0-\beta\psi_1$, so that $h(0)=h(2)=0$ and $\int h=\int xh=0$. Since $\lvert\psi_0'\rvert,\lvert\psi_1'\rvert\le2$ on $[0,2]$, $h$ has a right derivative bounded by $\mu=\varepsilon+2\lvert\alpha\rvert+2\lvert\beta\rvert$, hence is $\mu$-Lipschitz on $[0,2]$ by the mean value inequality. The function $g(t)=h(2t)/(2\mu)$ on $[0,1]$, extended by constants, is admissible for Lemma~\ref{lem:M1}, and
+\[
+\int_0^2h^2=8\mu^2\int_0^1g^2\le\Bigl(\sqrt2-\frac43\Bigr)\mu^2 .
+\]
+With $c_\kappa=\sqrt{\sqrt2-4/3}=0.28439\ldots\le\frac27$, the triangle inequality gives $b\le c_\kappa\mu+\lvert\alpha\rvert\lVert\psi_0\rVert+\lvert\beta\rvert\lVert\psi_1\rVert$, that is
+\[
+b\le c_\kappa\varepsilon+\Bigl(\frac32c_\kappa+\frac34\sqrt{\frac{16}{15}}\Bigr)\lvert\varepsilon_0\rvert+\Bigl(\frac{15}2c_\kappa+\frac{15}4\sqrt{\frac{16}{105}}\Bigr)\bigl(\lvert\varepsilon_0\rvert+\lvert\varepsilon_1\rvert\bigr)\le c_\kappa\varepsilon+1.21\,\lvert\varepsilon_0\rvert+3.61\,\bigl(\lvert\varepsilon_0\rvert+\lvert\varepsilon_1\rvert\bigr),
+\]
+and the bounds on $\varepsilon_0$ and $\varepsilon_1$ give $b\le c_\kappa\varepsilon+19\,\varepsilon a+6\,\varepsilon^2b$, the coefficients being $18.53\ldots$ and $5.87\ldots$ rounded up. With $a\le Kb$ and $a\ge\sqrt{2/3}/(M-1)$, as in the proof of Theorem~\ref{thm:lower}\textup{(ii)}, and since $6c_\kappa^2\kappa^2=1$,
+\[
+s\ge\frac12+\kappa\,\frac{1-19\,K\varepsilon-6\,\varepsilon^2}{K\varepsilon}
+\]
+whenever the numerator is positive, and trivially otherwise. Given $\delta>0$, take $\varepsilon_*=\min(1,\delta/100)$ and $\varepsilon<\varepsilon_*$; if $\kappa\le\delta$ there is nothing to prove. Otherwise $K\le1+2\varepsilon$ and $\kappa\le\frac32$ give $(\kappa-\delta)K\le\kappa-\delta+3\varepsilon\le\kappa-\frac{189}2\varepsilon\le\kappa(1-19K\varepsilon-6\varepsilon^2)$, so $s\ge(\kappa-\delta)/\varepsilon$. This is \decl{PositiveSplitting.stages_liminf_kappa} in the formalization.
+\end{proof}
+
+The proofs of Theorems~\ref{thm:lower}\textup{(ii)} and~\ref{thm:kappa} differ only in the bound on $h$: Lemma~\ref{lem:rayleigh} bounds it through the norm of $h'$ in $L^2$, Lemma~\ref{lem:M1} through its sup norm, which at leading order is $\varepsilon$, and this turns the constant $\lowerkappa$ into $\kappa$.
 
 \section{An explicit family at order 3}\label{sec:upper3}
 
@@ -646,7 +740,7 @@ For an integer $n\ge1$ and $y,w\in\C$, let $s=82\,n$ and
 \[
 a_i=\begin{cases}(1+y+w)/2,&i=1,\\ 1+y+w,&2\le i\le12n,\\ 1-y+w,&12n<i\le41n,\\ 1+y-w,&41n<i\le70n+1,\\ 1-y-w,&70n+1<i\le82n,\end{cases}\qquad b_i=a_{s+1-i}. % english-ok: formula
 \]
-Each choice has a purpose. With $y=w=0$ the real parts $\frac12,1,\dots,1$ make the real part of $D$ a zigzag of steps $\pm1$ centred on $0$, the case of equality in step~(b) of the proof of Theorem~\ref{thm:lower}. The imaginary parts follow $y$ times a profile of signs $+,-,+,-$ with switches after $12n$, $41n$ and $70n+1$ cells, so that the imaginary part of $D$ changes sign twice and keeps the two moment conditions of Section~\ref{sec:lower} small; $12/82$ approximates $(2-\sqrt2)/4$, the first switch of the profile described after Conjecture~\ref{conj:kappa}. The term $w$, of opposite signs on the two halves, makes $\int D\,dU=0$ solvable, and the symmetry $b_i=a_{s+1-i}$ makes $D_M=0$ and ties $\int UD\,dU$ to $\int D\,dU$. This symmetry defines the palindromic schemes of Auzinger, Hofstätter, Ketcheson and Koch \cite[Section~2.2]{AHKK17}.
+Each choice has a purpose. With $y=w=0$ the real parts $\frac12,1,\dots,1$ make the real part of $D$ a zigzag of steps $\pm1$ centred on $0$, the case of equality in step~(b) of the proof of Theorem~\ref{thm:lower}. The imaginary parts follow $y$ times a profile of signs $+,-,+,-$ with switches after $12n$, $41n$ and $70n+1$ cells, so that the imaginary part of $D$ changes sign twice and keeps the two moment conditions of Section~\ref{sec:lower} small; $12/82$ approximates $(2-\sqrt2)/4$, the first switch of the extremal profile of Lemma~\ref{lem:M1}. The term $w$, of opposite signs on the two halves, makes $\int D\,dU=0$ solvable, and the symmetry $b_i=a_{s+1-i}$ makes $D_M=0$ and ties $\int UD\,dU$ to $\int D\,dU$. This symmetry defines the palindromic schemes of Auzinger, Hofstätter, Ketcheson and Koch \cite[Section~2.2]{AHKK17}.
 
 \begin{lemma}\label{lem:family}\lean{PositiveSplitting.Stages.fam_st5, PositiveSplitting.Stages.famI_scaled, PositiveSplitting.Stages.famQ_scaled}
 Let $n\ge1$, $y,w\in\C$, and $\varpi=82\,n-\frac12+\frac{3y-w}2$. The path of partial sums of the family has $U_M=2\varpi$, $D_M=0$ and $\int UD\,dU=\varpi\int D\,dU$. With $e=1/n$, $y=eY$ and $w=eW$, $\int D\,dU=n\,G_2(Y,W,e)$ and $\int D^2\,dU=n\,G_3(Y,W,e)$, where
@@ -777,7 +871,7 @@ For $N\ge1$ there is a regular list of pieces.
 \end{lemma}
 
 \begin{proof}
-This is the maximal rank argument of Krener \cite{Kre74} and of Sussmann and Jurdjevic \cite{SJ72}, also used by Beauchard, Busnot Laurent and Marbach \cite[Section~5.4]{BLM}. Let $Q^*$ be a list of pieces with $\dim V(Q^*)$ largest. For every list $Q'$, $V(Q^*Q')=V(Q^*)+\operatorname{Ad}_{Q^*}V(Q')$ has no larger dimension, so $\operatorname{Ad}_{Q^*}V(Q')\subseteq V(Q^*)$. Let $V_{\mathrm{all}}$ be the sum of the $V(Q')$ over all lists; then $\operatorname{Ad}_{Q^*}V_{\mathrm{all}}\subseteq V(Q^*)$.
+This is the rank increase argument of Krener \cite[Theorem~1]{Kre74} and of Sussmann \cite[Proposition~3.3]{Sus83}, also used by Beauchard, Busnot Laurent and Marbach \cite[Section~5.4]{BLM}; Sussmann and Jurdjevic prove the corresponding accessibility statement \cite[Theorem~3.1]{SJ72}. Let $Q^*$ be a list of pieces with $\dim V(Q^*)$ largest. For every list $Q'$, $V(Q^*Q')=V(Q^*)+\operatorname{Ad}_{Q^*}V(Q')$ has no larger dimension, so $\operatorname{Ad}_{Q^*}V(Q')\subseteq V(Q^*)$. Let $V_{\mathrm{all}}$ be the sum of the $V(Q')$ over all lists; then $\operatorname{Ad}_{Q^*}V_{\mathrm{all}}\subseteq V(Q^*)$.
 
 $V_{\mathrm{all}}$ contains each $Z_j$: for fixed $w$ and $\delta$, $d_{\mu,w}(\delta)=\sum_{n=0}^{N}\mu^{n+1}(\ad X(w))^n(\sum_j\delta_jZ_j)/(n+1)!$ is a polynomial in $\mu$ whose values at $\mu=1,\dots,N+1$ lie in $V_{\mathrm{all}}$; by the invertibility of the Vandermonde matrix each coefficient does, among them $\sum_j\delta_jZ_j$. $V_{\mathrm{all}}$ is stable under each $e^{\ad(\mu X(w))}$, since $e^{\ad(\mu X(w))}V(Q')\subseteq V((\mu,w),Q')$; this operator is a polynomial in $\mu$, so the same argument shows that $V_{\mathrm{all}}$ is stable under $\ad X(w)$ for every $w$, hence under $\ad Y$ and each $\ad Z_j$, hence under each $\ad X_j$. So $\cI_N\subseteq V_{\mathrm{all}}$, and $\operatorname{Ad}_{Q^*}\cI_N\subseteq V(Q^*)\subseteq\cI_N$. The map $\operatorname{Ad}_{Q^*}$ is injective and $\cI_N$ has finite dimension, so $\operatorname{Ad}_{Q^*}\cI_N=\cI_N$ and $V(Q^*)=\cI_N$. This is \decl{PositiveSplitting.UN.exists_regular} in the formalization.
 \end{proof}
@@ -866,7 +960,7 @@ By Theorem~\ref{thm:lower}(i), every $\theta$-method has $s\ge\sqrt{1+\varepsilo
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:stages}\textup{(ii)}]
-Given $\delta>0$, the last statement of Theorem~\ref{thm:lower} with $\delta/2$ gives $s\ge(\lowerkappa-\delta/2)/\tan\theta$ for small $\theta$, and $(\lowerkappa-\delta/2)/\tan\theta\ge(\lowerkappa-\delta)/\theta$ once $\tan\theta/\theta$ is close enough to $1$; if $\lowerkappa-\delta\le0$ there is nothing to prove. This is \decl{PositiveSplitting.stages_liminf_two_arg} in the formalization.
+Given $\delta>0$, Theorem~\ref{thm:kappa} with $\delta/2$ gives $s\ge(\kappa-\delta/2)/\tan\theta$ for small $\theta$, and $(\kappa-\delta/2)/\tan\theta\ge(\kappa-\delta)/\theta$ once $\tan\theta/\theta$ is close enough to $1$; if $\kappa-\delta\le0$ there is nothing to prove. This is \decl{PositiveSplitting.stages_liminf_kappa_arg} in the formalization.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:stages}\textup{(iii)}]
@@ -897,20 +991,20 @@ The proof of Theorem~\ref{thm:main} bounds no number of stages: Lemma~\ref{lem:c
 
 \subsection{Open questions}
 \begin{enumerate}[label=(\arabic*)]
-\item \emph{The constant at order $3$.} By Theorem~\ref{thm:stages}, $\theta\,s_1(3,\theta)$ lies between $\lowerkappa-\delta$ and $\upperkappa+\delta$ for small $\theta$, for every $\delta>0$.
+\item \emph{The constant at order $3$.} By Theorem~\ref{thm:stages}, $\theta\,s_1(3,\theta)$ lies between $\kappa-\delta$ and $\upperkappa+\delta$ for small $\theta$, for every $\delta>0$, with $\kappa=1.43549997\ldots$.
 \begin{conjecture}\label{conj:kappa}\nolean{a conjecture}
-$\theta\,s_1(3,\theta)\to\kappa_*=1/\sqrt{6\sqrt2-8}=1.43549\ldots$ as $\theta\to0$.
+$\theta\,s_1(3,\theta)\to\kappa$ as $\theta\to0$.
 \end{conjecture}
-The support is heuristic and numerical. At leading order in $\varepsilon$, step~(b) of the proof of Theorem~\ref{thm:lower} is sharp, and the imaginary part of $D$, scaled to a function $g$ on $[0,1]$, satisfies $g(0)=g(1)=0$, $\int_0^1g=\int_0^1tg=0$ and $\lvert g'\rvert\le1$. The even profile with slopes $1,-1,1,-1$ and switches at $(2-\sqrt2)/4$, $\frac12$ and $(2+\sqrt2)/4$ satisfies these conditions with $\int_0^1g^2=(3\sqrt2-4)/24$; if no admissible $g$ does better, the proof of Theorem~\ref{thm:lower}\textup{(ii)} with this value in place of Lemma~\ref{lem:rayleigh} gives $\liminf\theta\,s_p(N,\theta)\ge\kappa_*$. The family of Section~\ref{sec:upper3} follows this profile, and its constant $\upperkappa$ exceeds $\kappa_*$ by less than $0.0013$.
+By Theorem~\ref{thm:stages}\textup{(ii)}, the conjecture is $\limsup_{\theta\to0}\theta\,s_1(3,\theta)\le\kappa$. The support is heuristic and numerical. The proof of Theorem~\ref{thm:kappa} loses nothing at leading order in $\varepsilon$ when the real part of $D$ is a zigzag of equal steps and the imaginary part of $D$, scaled to $[0,1]$, is the extremal profile of Lemma~\ref{lem:M1}. The family of Section~\ref{sec:upper3} has real parts of this kind and switches its imaginary parts at $12/82$, $41/82$ and $70/82$ of the way, near the switches $(2-\sqrt2)/4=0.1464\ldots$, $\frac12$ and $(2+\sqrt2)/4$ of the extremal profile; its constant $\upperkappa$ exceeds $\kappa$ by less than $0.0013$. Heuristically, what keeps this family above $\kappa$ is that its proportions $12:29:29:12$ are fixed rationals while the switches of the extremal profile are irrational, and its contraction is certified for these proportions only. A route to the conjecture: the designs $(q,r)$ of the same kind, with switches at $q/(2r)$, $\frac12$ and $1-q/(2r)$ of the way (the family of Section~\ref{sec:upper3} is $(12,41)$), the limit $c(q,r)$ of $\theta s$ along each design; $c(q,r)\to\kappa$ as $q/(2r)\to(2-\sqrt2)/4$ would prove it.
 \item \emph{Explicit constants at higher order.} The constant $C$ of Theorem~\ref{thm:stages}(iii) is not explicit. For $N=4$ and $p=1$, an explicit regular relaxed product of order $4$ and a contraction as in Section~\ref{sec:upper3} would make it so. How does $\limsup\theta\,s_p(N,\theta)$ grow with $N$? The construction of Section~\ref{sec:upperN} takes a time growing like $(N+1)!$, and this paper gives no lower bound that grows with $N$ at a fixed angle.
 \item Do compositions $\prod_jS(\alpha_jh)$ of one symmetric method $S$ of order~$2$, with $\Re\alpha_j>0$ for all $j$, reach every order? This is the question of \cite[Section~2]{BCM10}. The proofs of this paper do not produce methods of this form.
 \end{enumerate}
 
 \section{The formal proof}\label{sec:lean}
 
-Theorems~\ref{thm:stages}, \ref{thm:main}, \ref{thm:flow}, \ref{thm:lower}, \ref{thm:upper3} and~\ref{thm:upperN}, Corollaries~\ref{cor:two} and~\ref{cor:flow} and Proposition~\ref{prop:flow} are proved in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib20}, in Lean~4.34.1 and Mathlib~v4.34.1 \cite{PSLean}. The statements are written in the free associative algebra over $\C$ on $p+1$ letters itself: each exponential is replaced by its Taylor polynomial of degree $N$, and the identity~\eqref{eq:main} is stated as the membership of the difference of its two sides in the span of the words of length greater than $N$. Cutting each exponential after degree $N$ changes the product only by such words, so this is~\eqref{eq:main}. The sector is written $\Re a>0$, $\lvert\Im a\rvert\le\varepsilon\Re a$, that is $a\in\Sigma_\varepsilon$, and Lemma~\ref{lem:arg} is a theorem of its own. The statement of Theorem~\ref{thm:main} is formalized for every number of letters, every $N\ge0$ and every real $\varepsilon>0$; Corollary~\ref{cor:two} is stated separately with two letters and proved from it with $\varepsilon=1$. Theorems~\ref{thm:lower} and~\ref{thm:upperN} are stated as in the text, for $p+1$ letters; Theorem~\ref{thm:upperN} for every number of letters and every $N\ge0$. Theorem~\ref{thm:stages} is stated in the angle, with the coefficients nonzero and $\lvert\arg a\rvert\le\theta$, one Lean theorem for each of its four bounds; Theorems~\ref{thm:lower}, \ref{thm:upper3} and~\ref{thm:upperN} are stated in the slope. The statements of Section~\ref{sec:flows} are written with Definition~\ref{def:flow} as it stands: Theorem~\ref{thm:flow} for every number of fields, every $N\ge0$ and every $\varepsilon>0$ in the same form, for all complex Banach spaces, and Corollary~\ref{cor:flow} with the composite of~\eqref{eq:SM} written as the list of maps $\Phi_0(\alpha_1T,\cdot),\Phi_1(\beta_1T,\cdot),\dots$, applied from the last to the first.
+Lemmas~\ref{lem:arg} and~\ref{lem:M1}, Theorems~\ref{thm:stages}, \ref{thm:main}, \ref{thm:flow}, \ref{thm:lower}, \ref{thm:kappa}, \ref{thm:upper3} and~\ref{thm:upperN}, Corollaries~\ref{cor:two} and~\ref{cor:flow} and Proposition~\ref{prop:flow} are proved in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib20}, in Lean~4.34.1 and Mathlib~v4.34.1 \cite{PSLean}. The statements are written in the free associative algebra over $\C$ on $p+1$ letters itself: each exponential is replaced by its Taylor polynomial of degree $N$, and the identity~\eqref{eq:main} is stated as the membership of the difference of its two sides in the span of the words of length greater than $N$. Cutting each exponential after degree $N$ changes the product only by such words, so this is~\eqref{eq:main}. The sector is written $\Re a>0$, $\lvert\Im a\rvert\le\varepsilon\Re a$, that is $a\in\Sigma_\varepsilon$, and Lemma~\ref{lem:arg} is a theorem of its own. The statement of Theorem~\ref{thm:main} is formalized for every number of letters, every $N\ge0$ and every real $\varepsilon>0$; Corollary~\ref{cor:two} is stated separately with two letters and proved from it with $\varepsilon=1$. Theorems~\ref{thm:lower}, \ref{thm:kappa} and~\ref{thm:upperN} are stated as in the text, for $p+1$ letters; Theorem~\ref{thm:upperN} for every number of letters and every $N\ge0$. Theorem~\ref{thm:stages} is stated in the angle, with the coefficients nonzero and $\lvert\arg a\rvert\le\theta$, one Lean theorem for each of its four bounds; Theorems~\ref{thm:kappa}, \ref{thm:upper3} and~\ref{thm:upperN}, and Theorem~\ref{thm:lower} but for its clause in the angle, are stated in the slope. The statements of Section~\ref{sec:flows} are written with Definition~\ref{def:flow} as it stands: Theorem~\ref{thm:flow} for every number of fields, every $N\ge0$ and every $\varepsilon>0$ in the same form, for all complex Banach spaces, and Corollary~\ref{cor:flow} with the composite of~\eqref{eq:SM} written as the list of maps $\Phi_0(\alpha_1T,\cdot),\Phi_1(\beta_1T,\cdot),\dots$, applied from the last to the first.
 
-The theorems have no hypothesis beyond those of their statements and depend on the three standard axioms of Lean and Mathlib, propositional extensionality, the axiom of choice and the soundness of quotients, and on no other axiom. The Lean kernel checks each declaration of the development when it is compiled. Comparator \cite{Comparator} checks the eighteen Lean theorems behind these statements (Theorem~\ref{thm:stages} is four of them, Theorems~\ref{thm:lower} and~\ref{thm:upper3} three each, Proposition~\ref{prop:flow} two, and Lemma~\ref{lem:arg}, Theorems~\ref{thm:main}, \ref{thm:flow} and~\ref{thm:upperN} and Corollaries~\ref{cor:two} and~\ref{cor:flow} one each) against their statements, copied by a program from the statement files of the development into separate files that import only Mathlib, with no axiom other than these three, and it has every declaration they depend on, those of Mathlib included, checked again by nanoda \cite{nanoda}, an implementation of the Lean kernel written separately. The data of the contraction of Lemma~\ref{lem:root} (the point $X_h$, the matrix $A$, the radius and the rational bounds of the coefficients) and the closed forms over a block of equal cells in Lemma~\ref{lem:family} were computed with PARI/GP and are written into the Lean sources, where the kernel checks every identity and every inequality that uses them, so no computation outside Lean enters the proof.
+The theorems have no hypothesis beyond those of their statements and depend on the three standard axioms of Lean and Mathlib, propositional extensionality, the axiom of choice and the soundness of quotients, and on no other axiom. The Lean kernel checks each declaration of the development when it is compiled. Comparator \cite{Comparator} checks the twenty-two Lean theorems behind these statements (Theorems~\ref{thm:stages} and~\ref{thm:lower} are four of them each, Theorem~\ref{thm:upper3} three, Proposition~\ref{prop:flow} and Lemma~\ref{lem:M1} two each, and Lemma~\ref{lem:arg}, Theorems~\ref{thm:main}, \ref{thm:flow}, \ref{thm:kappa} and~\ref{thm:upperN} and Corollaries~\ref{cor:two} and~\ref{cor:flow} one each) against their statements, copied by a program from the statement files of the development into separate files that import only Mathlib, with no axiom other than these three, and it has every declaration they depend on, those of Mathlib included, checked again by nanoda \cite{nanoda}, an implementation of the Lean kernel written separately. The data of the contraction of Lemma~\ref{lem:root} (the point $X_h$, the matrix $A$, the radius and the rational bounds of the coefficients) and the closed forms over a block of equal cells in Lemma~\ref{lem:family} were computed with PARI/GP and are written into the Lean sources, where the kernel checks every identity and every inequality that uses them, so no computation outside Lean enters the proof.
 
 The written proofs follow the formal route and its lemma cuts. The formal proof of Sections~\ref{sec:setting} to~\ref{sec:induction} works in the quotient of the free algebra by the span of the long words, with the norm of its left regular representation, and uses the open sector inside the proof, as in Section~\ref{sec:setting}. The separation in Lemma~\ref{lem:cone} is the geometric Hahn-Banach theorem of Mathlib, and Proposition~\ref{prop:flow} rests on the Picard and Lindel\"of theorem, Gronwall's inequality and the uniqueness theorem for Lipschitz differential equations of Mathlib. In Section~\ref{sec:lower} the integrals over the segments of the path are replaced by their closed forms in the values at the nodes, except for the imaginary part of $D$, which is a function on $[0,2]$; the inequalities of steps (a) and (b) are proved segment by segment as written. In Section~\ref{sec:upperN} the formal proof uses Mathlib's implicit function theorem for maps with a strict derivative between Banach spaces, and the identity between $\exp$ and $\log$ on $\cF_1$ comes from the identity of formal power series $\exp(\log(1+X))=1+X$ of Mathlib.
 

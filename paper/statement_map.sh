@@ -14,6 +14,9 @@ echo "The Lean declarations behind each numbered statement of the paper, all pro
 echo
 echo "| Paper | Lean | File |"
 echo "| --- | --- | --- |"
+# The names under which a declaration of PositiveSplitting can be written: its full name without the root
+# namespace, then that name without each leading namespace in turn.
+names() { s=${1#PositiveSplitting.}; a=$s; while case $s in *.*) true ;; *) false ;; esac; do s=${s#*.}; a="$a|$s"; done; printf "%s" "$a" | sed "s/\\./\\\\./g"; }
 missing=0
 grep -v '^%' "$tex" | awk '
 /\\begin\{(definition|theorem|lemma|proposition|corollary)\}/ { env = $0; sub(/.*\\begin\{/, "", env); sub(/\}.*/, "", env); inenv = 1; lab = ""; ln = "" }
@@ -26,9 +29,8 @@ while IFS="$(printf '\t')" read -r env lab ln; do
   name=$(printf '%s' "$env" | sed 's/^./\U&/')
   decls=""; files=""
   for n in $(printf '%s' "$ln" | tr ',' ' '); do
-    short=${n##*.}
-    f=$(cd "$root" && grep -rlE "^(theorem|lemma|def|noncomputable def|abbrev|structure) ($n|$short|[A-Za-z]+\.$short)([ :({]|$)" PositiveSplitting \
-      | grep -v 'PositiveSplitting/Challenge.lean\|PositiveSplitting/ChallengeStages.lean\|PositiveSplitting/Solution.lean' | head -1)
+    f=$(cd "$root" && grep -rlE "^(theorem|lemma|def|noncomputable def|abbrev|structure) ($(names $n))([ :({]|$)" PositiveSplitting \
+      | grep -v 'PositiveSplitting/Challenge.lean\|PositiveSplitting/ChallengeStages.lean\|PositiveSplitting/Solution.lean' | sort | head -1)
     [ -n "$f" ] || { echo "MISSING Lean name: $n" >&2; missing=1; }
     decls="${decls:+$decls, }\`$n\`"
     case ", $files, " in *", \`$f\`, "*) ;; *) files="${files:+$files, }\`$f\`" ;; esac

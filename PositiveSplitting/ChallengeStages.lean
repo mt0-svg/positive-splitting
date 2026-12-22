@@ -12,6 +12,8 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Topology.EMetricSpace.Lipschitz
 
 @[expose] public section
 
@@ -36,6 +38,10 @@ when `(List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ g
 5. `stages_upper_lim`: the upper constant `1.436745` for small angles at order 3.
 6. `stages_liminf_two_arg`, `stages_upper_every_arg`, `stages_upper_lim_arg`: the angle
    forms of `stages_liminf_two`, `stages_upper_every`, `stages_upper_lim`, with `|arg a| ≤ θ` in place of the slope.
+7. `integral_sq_le_of_moments`, `integral_sq_attained`: Lemma 6.6, a 1-Lipschitz `g`
+   vanishing at `0` and `1` with `∫₀¹ g = 0` and `∫₀¹ t g = 0` has `∫₀¹ g² ≤ (3√2 - 4)/24`, with
+   equality for the three-switch profile; `stages_liminf_kappa`, `stages_liminf_kappa_arg`:
+   the lower bound with the constant `1/√(6√2 - 8)`, in the slope and in the angle form.
 -/
 
 namespace PositiveSplitting
@@ -138,6 +144,36 @@ theorem stages_upper_lim_arg (δ : ℝ) (hδ : 0 < δ) :
       (s : ℝ) ≤ (1436745 / 1000000 + δ) / θ ∧
       (∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ) ∧
       (List.ofFn fun i => block 3 (a i)).prod - gexpTrunc 3 (∑ j, gen j) ∈ ghighDeg 2 3 := by
+  sorry
+
+/-- Lemma 6.6: `∫₀¹ g² ≤ (3√2 - 4)/24` for 1-Lipschitz `g` with `g 0 = g 1 = 0`, `∫₀¹ g = 0`,
+`∫₀¹ t g = 0`. -/
+theorem integral_sq_le_of_moments (g : ℝ → ℝ) (hg : LipschitzWith 1 g) (h0 : g 0 = 0) (h1 : g 1 = 0)
+    (hm0 : ∫ t in (0 : ℝ)..1, g t = 0) (hm1 : ∫ t in (0 : ℝ)..1, t * g t = 0) :
+    ∫ t in (0 : ℝ)..1, g t ^ 2 ≤ (3 * Real.sqrt 2 - 4) / 24 := by
+  sorry
+
+/-- Lemma 6.6 is sharp: the bound is attained. -/
+theorem integral_sq_attained :
+    ∃ g : ℝ → ℝ, LipschitzWith 1 g ∧ g 0 = 0 ∧ g 1 = 0 ∧
+      ∫ t in (0 : ℝ)..1, g t = 0 ∧ ∫ t in (0 : ℝ)..1, t * g t = 0 ∧
+      ∫ t in (0 : ℝ)..1, g t ^ 2 = (3 * Real.sqrt 2 - 4) / 24 := by
+  sorry
+
+/-- Theorem 6.7: `liminf ε s(N, ε) ≥ κ = 1/√(6√2 - 8)`. -/
+theorem stages_liminf_kappa (k N : ℕ) (hk : 2 ≤ k) (hN : 3 ≤ N) (δ : ℝ) (hδ : 0 < δ) :
+    ∃ ε₀ > 0, ∀ ε : ℝ, 0 < ε → ε < ε₀ → ∀ (s : ℕ) (a : Fin s → Fin k → ℂ),
+      (∀ i j, 0 < (a i j).re ∧ |(a i j).im| ≤ ε * (a i j).re) →
+      (List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ ghighDeg k N →
+      (1 / Real.sqrt (6 * Real.sqrt 2 - 8) - δ) / ε ≤ s := by
+  sorry
+
+/-- Theorem 1.1(ii), the angle form of Theorem 6.7: `liminf θ s(N, θ) ≥ κ = 1/√(6√2 - 8)`. -/
+theorem stages_liminf_kappa_arg (k N : ℕ) (hk : 2 ≤ k) (hN : 3 ≤ N) (δ : ℝ) (hδ : 0 < δ) :
+    ∃ θ₀ > 0, ∀ θ : ℝ, 0 < θ → θ < θ₀ → ∀ (s : ℕ) (a : Fin s → Fin k → ℂ),
+      (∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ) →
+      (List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ ghighDeg k N →
+      (1 / Real.sqrt (6 * Real.sqrt 2 - 8) - δ) / θ ≤ s := by
   sorry
 
 end PositiveSplitting

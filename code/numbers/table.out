@@ -16,7 +16,7 @@ theta | 1/(2 sin) | (L2) | from below | from above, N = 3: 82 n | AHKK, N = 3 | 
   0.1 |   286.479 |   725.178 |    726 |    902 (n = 11) | - | -
  0.01 |  2864.789 |  7413.993 |   7414 |   8856 (n = 108) | - | -
 
-As theta -> 0: theta s >= 1.29713 - o(1) (L2); theta s <= 1.436745 + o(1) (Ulim); s <= 1.536129812/eps + 246 (U)
+As theta -> 0: theta s >= kappa - o(1), kappa = 1/sqrt(6 sqrt 2 - 8) (Theorem 1.1(ii)); theta s <= 1.436745 + o(1) (Theorem 1.1(iv)); s <= 1.536129812/eps + 246 (Theorem 7.1(ii))
 (L2) exceeds (L1) for theta below 2.5052 deg
 from above at N = 3: 246 stages for every theta >= 0.357775 deg (tan theta >= 1.536129812/246)
 
@@ -26,4 +26,4 @@ order 3, 10 deg | 3 | 246 | -
 order 3, 1 deg | 57 | 246 | -
 order 3, 0.1 deg | 726 | 902 | -
 order 3, 0.01 deg | 7414 | 8856 | -
-order 3, theta -> 0 | 1.297/theta | 1.437/theta | -
+order 3, theta -> 0 | 1.435/theta | 1.437/theta | -

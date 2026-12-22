@@ -66,7 +66,7 @@ foreach(["45", "35", "30", "20", "10", "5", "2", "1", "0.5", "0.1", "0.01"], ts,
     if(t >= th3, "3", "-"), if(t >= th4, "5", "-")));
 }
 print();
-print("As theta -> 0: theta s >= 1.29713 - o(1) (L2); theta s <= 1.436745 + o(1) (Ulim); s <= 1.536129812/eps + 246 (U)");
+print("As theta -> 0: theta s >= kappa - o(1), kappa = 1/sqrt(6 sqrt 2 - 8) (Theorem 1.1(ii)); theta s <= 1.436745 + o(1) (Theorem 1.1(iv)); s <= 1.536129812/eps + 246 (Theorem 7.1(ii))");
 printf("(L2) exceeds (L1) for theta below %.4f deg\n", solve(t = 0.5, 10, L2(tan(t*Pi/180)) - L1(tan(t*Pi/180))));
 printf("from above at N = 3: 246 stages for every theta >= %.6f deg (tan theta >= 1.536129812/246)\n", atan(1536129812/10^9/246)*180/Pi);
 print();
@@ -77,7 +77,7 @@ my(row(N, ts) = my(t = eval(ts), e = tan(t*Pi/180), lo = max(iceil(L1(e)), if(L2
    up = if(N == 3, min(82*nU(e), if(pub, pub, 10^9)), if(pub, pub, 0)));
    printf("order %d, %s deg | %d | %s | %s\n", N, ts, lo, if(up, Str(up), "C/theta"), if(pub, Str(pub), "-")));
 foreach(["30", "10", "1", "0.1", "0.01"], ts, row(3, ts));
-\\ theta -> 0: lower 1.29713 (Theorem 1.1(ii)), upper 1.436745 (Theorem 1.1(iv)), rounded outward to three decimals
-printf("order 3, theta -> 0 | %.3f/theta | %.3f/theta | -\n", floor(1297130/1000)/1000*1., ceil(1436745/1000)/1000*1.);
+\\ theta -> 0: lower kappa = 1/sqrt(6 sqrt 2 - 8) (Theorem 1.1(ii)), upper 1.436745 (Theorem 1.1(iv)), rounded outward to three decimals
+printf("order 3, theta -> 0 | %.3f/theta | %.3f/theta | -\n", floor(1000/sqrt(6*sqrt(2) - 8))/1000., ceil(1436745/1000)/1000*1.);
 }
 quit
