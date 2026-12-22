@@ -25,3 +25,6 @@ import PositiveSplitting.Solution
 #print axioms PositiveSplitting.integral_sq_attained
 #print axioms PositiveSplitting.stages_liminf_kappa
 #print axioms PositiveSplitting.stages_liminf_kappa_arg
+#print axioms PositiveSplitting.stages_upper_kappa
+#print axioms PositiveSplitting.stages_upper_kappa_arg
+#print axioms PositiveSplitting.stages_kappa_arg

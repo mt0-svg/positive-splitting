@@ -1,0 +1,21 @@
+Lemma 9.2: I_2 as printed equals famI: 1, I_3 as printed equals famQ: 1
+degree condition a + b <= c + d + 1: I_2 1, I_3 1
+G_2, G_3 polynomials in (Y, W, e): 1 1
+G_2(Y, W, 0) = q^2 (W - rho Y): 1
+G_3(Y, W, 0) = q/6 + a_Y Y^2 + a_YW Y W + a_W W^2: 1
+at (r, m) = (12, 29): G_2 equals Lemma 7.3: 1, G_3 equals Lemma 7.3: 1
+a_Y + a_YW rho + a_W rho^2 = k2: 1
+G_3(Y, rho Y, 0) = q/6 + k2 Y^2: 1
+Jacobian determinant on W = rho Y: -2 q^2 k2 Y: 1
+q^2 eta^2 = q^3/(6 k2) = 1/(64 alpha^2 (1 - 2 alpha)^3): 1
+alpha_*: alpha^2 - alpha + 1/8 = 0, 1 - 8 alpha + 8 alpha^2 = 0, 64 alpha^2 (1 - 2 alpha)^3 = 6 sqrt 2 - 8: 1
+H(alpha_*) = 1.435499972755, kappa = 1.435499972755, rounded to four decimals 1.4355
+one-sided derivatives of log H at alpha_*: right 3.0710678119 (5 sqrt 2 - 4 = 3.0710678119), left -8.2426406871 (-(3 sqrt 2 + 4) = -8.2426406871)
+design (1, 2): q = 6, alpha = 1/6, H(alpha) = 1.5309310892, six decimals 1.530931
+design (2, 5): q = 14, alpha = 2/14, H(alpha) = 1.4790199458, six decimals 1.479020
+design (5, 12): q = 34, alpha = 5/34, H(alpha) = 1.4382043363, six decimals 1.438204
+design (12, 29): q = 82, alpha = 12/82, H(alpha) = 1.4367449708, six decimals 1.436745
+design (29, 70): q = 198, alpha = 29/198, H(alpha) = 1.4355794941, six decimals 1.435579
+design (70, 169): q = 478, alpha = 70/478, H(alpha) = 1.4355365917, six decimals 1.435537
+H(12/82) = 1.4367449708 <= 1.436745: 1
+r = 2k, m = l - 2k gives r/(2(r + m)) = k/l: 1

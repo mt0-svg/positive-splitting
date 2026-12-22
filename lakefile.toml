@@ -1,5 +1,5 @@
 name = "positive-splitting"
-version = "2.1.0"
+version = "2.2.0"
 description = "Splitting methods of every order with all coefficients in any sector |arg z| <= theta, 0 < theta < pi/2, and bounds on the least number of their stages, formalized in Lean 4"
 keywords = ["math", "splitting methods", "complex coefficients", "free associative algebra", "convex cones", "formal verification"]
 license = "Apache-2.0"

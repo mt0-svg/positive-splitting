@@ -23,7 +23,9 @@ open Lean Meta in
       ``PositiveSplitting.stages_upper_every, ``PositiveSplitting.stages_liminf_two_arg,
       ``PositiveSplitting.stages_upper_every_arg, ``PositiveSplitting.stages_upper_lim_arg,
       ``PositiveSplitting.integral_sq_le_of_moments, ``PositiveSplitting.integral_sq_attained,
-      ``PositiveSplitting.stages_liminf_kappa, ``PositiveSplitting.stages_liminf_kappa_arg] do
+      ``PositiveSplitting.stages_liminf_kappa, ``PositiveSplitting.stages_liminf_kappa_arg,
+      ``PositiveSplitting.stages_upper_kappa, ``PositiveSplitting.stages_upper_kappa_arg,
+      ``PositiveSplitting.stages_kappa_arg] do
     for a in ← collectAxioms n do
       unless axs.contains a do axs := axs.push a
   IO.println s!"hypotheses {hyps}"

@@ -42,6 +42,9 @@ when `(List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ g
    vanishing at `0` and `1` with `∫₀¹ g = 0` and `∫₀¹ t g = 0` has `∫₀¹ g² ≤ (3√2 - 4)/24`, with
    equality for the three-switch profile; `stages_liminf_kappa`, `stages_liminf_kappa_arg`:
    the lower bound with the constant `1/√(6√2 - 8)`, in the slope and in the angle form.
+8. `stages_upper_kappa`, `stages_upper_kappa_arg`, `stages_kappa_arg`: the upper constant
+   `κ = 1/√(6√2 - 8)` for small slopes and small angles at order 3, and the two-sided form
+   `θ s_1(3, θ) → κ`.
 -/
 
 namespace PositiveSplitting
@@ -174,6 +177,37 @@ theorem stages_liminf_kappa_arg (k N : ℕ) (hk : 2 ≤ k) (hN : 3 ≤ N) (δ : 
       (∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ) →
       (List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ ghighDeg k N →
       (1 / Real.sqrt (6 * Real.sqrt 2 - 8) - δ) / θ ≤ s := by
+  sorry
+
+/-- Theorem 9.1: `limsup ε s(3, ε) ≤ κ = 1/√(6√2 - 8)`. -/
+theorem stages_upper_kappa (δ : ℝ) (hδ : 0 < δ) :
+    ∃ ε₀ > 0, ∀ ε : ℝ, 0 < ε → ε < ε₀ → ∃ (s : ℕ) (a : Fin s → Fin 2 → ℂ),
+      (s : ℝ) ≤ (1 / Real.sqrt (6 * Real.sqrt 2 - 8) + δ) / ε ∧
+      (∀ i j, 0 < (a i j).re ∧ |(a i j).im| ≤ ε * (a i j).re) ∧
+      (List.ofFn fun i => block 3 (a i)).prod - gexpTrunc 3 (∑ j, gen j) ∈ ghighDeg 2 3 := by
+  sorry
+
+/-- Angle form of `stages_upper_kappa`: `limsup θ s(3, θ) ≤ κ`. -/
+theorem stages_upper_kappa_arg (δ : ℝ) (hδ : 0 < δ) :
+    ∃ θ₀ > 0, ∀ θ : ℝ, 0 < θ → θ < θ₀ → ∃ (s : ℕ) (a : Fin s → Fin 2 → ℂ),
+      (s : ℝ) ≤ (1 / Real.sqrt (6 * Real.sqrt 2 - 8) + δ) / θ ∧
+      (∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ) ∧
+      (List.ofFn fun i => block 3 (a i)).prod - gexpTrunc 3 (∑ j, gen j) ∈ ghighDeg 2 3 := by
+  sorry
+
+/-- Theorem 1.1(iv) (`θ s_1(3, θ) → κ = 1/√(6√2 - 8)`): for small `θ`, some
+method of order 3 on two letters with every coefficient nonzero and `|arg| ≤ θ` has at most
+`(κ + δ)/θ` stages, and every such method has at least `(κ - δ)/θ` stages. -/
+theorem stages_kappa_arg (δ : ℝ) (hδ : 0 < δ) :
+    ∃ θ₀ > 0, ∀ θ : ℝ, 0 < θ → θ < θ₀ →
+      (∃ (s : ℕ) (a : Fin s → Fin 2 → ℂ),
+        (s : ℝ) ≤ (1 / Real.sqrt (6 * Real.sqrt 2 - 8) + δ) / θ ∧
+        (∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ) ∧
+        (List.ofFn fun i => block 3 (a i)).prod - gexpTrunc 3 (∑ j, gen j) ∈ ghighDeg 2 3) ∧
+      ∀ (s : ℕ) (a : Fin s → Fin 2 → ℂ),
+        (∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ) →
+        (List.ofFn fun i => block 3 (a i)).prod - gexpTrunc 3 (∑ j, gen j) ∈ ghighDeg 2 3 →
+        (1 / Real.sqrt (6 * Real.sqrt 2 - 8) - δ) / θ ≤ s := by
   sorry
 
 end PositiveSplitting

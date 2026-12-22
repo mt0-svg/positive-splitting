@@ -17,7 +17,10 @@
     "PositiveSplitting.integral_sq_le_of_moments",
     "PositiveSplitting.integral_sq_attained",
     "PositiveSplitting.stages_liminf_kappa",
-    "PositiveSplitting.stages_liminf_kappa_arg"
+    "PositiveSplitting.stages_liminf_kappa_arg",
+    "PositiveSplitting.stages_upper_kappa",
+    "PositiveSplitting.stages_upper_kappa_arg",
+    "PositiveSplitting.stages_kappa_arg"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
   "enable_nanoda": true,

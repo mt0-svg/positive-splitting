@@ -17,6 +17,8 @@ echo "| --- | --- | --- |"
 # The names under which a declaration of PositiveSplitting can be written: its full name without the root
 # namespace, then that name without each leading namespace in turn.
 names() { s=${1#PositiveSplitting.}; a=$s; while case $s in *.*) true ;; *) false ;; esac; do s=${s#*.}; a="$a|$s"; done; printf "%s" "$a" | sed "s/\\./\\\\./g"; }
+# The first of the files found, in order, that opens the namespace of the name, if the name has one; else the first.
+pick() { rel=${1#PositiveSplitting.}; ns=; case $rel in *.*) ns=${rel%.*} ;; esac; first=; while read -r c; do [ -n "$first" ] || first=$c; if [ -z "$ns" ] || grep -qE "^namespace (PositiveSplitting\\.)?([A-Za-z0-9_.]*\\.)?$ns\$" "$c"; then echo "$c"; return; fi; done; echo "$first"; }
 missing=0
 grep -v '^%' "$tex" | awk '
 /\\begin\{(definition|theorem|lemma|proposition|corollary)\}/ { env = $0; sub(/.*\\begin\{/, "", env); sub(/\}.*/, "", env); inenv = 1; lab = ""; ln = "" }
@@ -30,7 +32,7 @@ while IFS="$(printf '\t')" read -r env lab ln; do
   decls=""; files=""
   for n in $(printf '%s' "$ln" | tr ',' ' '); do
     f=$(cd "$root" && grep -rlE "^(theorem|lemma|def|noncomputable def|abbrev|structure) ($(names $n))([ :({]|$)" PositiveSplitting \
-      | grep -v 'PositiveSplitting/Challenge.lean\|PositiveSplitting/ChallengeStages.lean\|PositiveSplitting/Solution.lean' | sort | head -1)
+      | grep -v 'PositiveSplitting/Challenge.lean\|PositiveSplitting/ChallengeStages.lean\|PositiveSplitting/Solution.lean\|PositiveSplitting/K3Statement.lean' | sort | pick "$n")
     [ -n "$f" ] || { echo "MISSING Lean name: $n" >&2; missing=1; }
     decls="${decls:+$decls, }\`$n\`"
     case ", $files, " in *", \`$f\`, "*) ;; *) files="${files:+$files, }\`$f\`" ;; esac
