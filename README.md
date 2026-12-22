@@ -12,18 +12,47 @@
 
 ## The result
 
-A splitting method approximates the flow of a sum of vector fields by a composition of flows of the summands, run for complex multiples of the time step. We prove that for every number of summands, every order and every angle $`0<\theta<\pi/2`$, there is a splitting method of that order all of whose coefficients have positive real part and argument at most $`\theta`$ in absolute value. For two summands this answers the question of Beauchard, Busnot Laurent and Marbach whether splitting methods of arbitrary order exist with all coefficients of positive real part. The proof is an induction on the order in the truncated free associative algebra. The leading errors of the methods of a given order form a convex cone; averaging a separating linear form over a substitution twisted by roots of unity shows that this cone is a linear space, and dilated methods then cancel any leading error. The result is an existence theorem, and its proof is formalized in Lean 4 with Mathlib.
+A splitting method approximates the flow of a sum of vector fields by a composition of flows of the summands, each run for a complex multiple of the time step. For parabolic problems these multiples must lie in a sector $`\lvert\arg z\rvert\le\theta`$ around the positive axis. We prove that for every number of summands and every order there are such methods in every sector, and that from order $`3`$ on the least number of stages they need is of the order of $`1/\theta`$. A method of order at least $`3`$ needs at least $`1/(2\sin\theta)`$ stages, and at least $`1.297/\theta`$ for small $`\theta`$. For each order, a constant times $`1/\theta`$ stages suffice; at order $`3`$ with two summands, $`1.437/\theta`$ stages suffice for small $`\theta`$. For two summands the existence answers a question of Beauchard, Busnot Laurent and Marbach. All theorems are proved in Lean 4.
+
+The least number of stages of a splitting method of order 3 for two summands with every coefficient in the sector $`\lvert\arg z\rvert\le\theta`$:
+
+| $`\theta`$ | from below | from above | known before |
+| :-- | :-: | :-: | :-: |
+| $`30^\circ`$ | 1 | 3 | 3 |
+| $`10^\circ`$ | 3 | 246 | none |
+| $`1^\circ`$ | 57 | 246 | none |
+| $`0.1^\circ`$ | 726 | 902 | none |
+| $`0.01^\circ`$ | 7414 | 8856 | none |
+| $`\theta\to0`$ | $`1.297/\theta`$ | $`1.437/\theta`$ | none |
+
+The bounds come from Theorems 1.1, 6.1 and 7.1 of the paper; the lower bounds hold at every order $`N\ge3`$ and for any number of summands, and in the last row 1.297 and 1.437 are 1.29713 and 1.436745 rounded outward. The last column gives the methods printed in the sources of Section 9 of the paper. The upper bound 3 at $`30^\circ`$, the method known before, with three stages and largest argument $`27.724^\circ`$, is a palindromic scheme of Auzinger, Hofstätter, Ketcheson and Koch.
+
+The main theorems in Lean, for `k` summands, with `block N (a i)` the product of the truncated exponentials of the `a i j • gen j` and `ghighDeg k N` the span of the words of length greater than `N`:
 
 ```lean
-theorem PositiveSplitting.sector_splitting (k N : ℕ) (ε : ℝ) (hε : 0 < ε) :
-    ∃ (s : ℕ) (a : Fin s → Fin k → ℂ),
-      (∀ i j, 0 < (a i j).re ∧ |(a i j).im| ≤ ε * (a i j).re) ∧
+theorem PositiveSplitting.stages_lower_arg (k N : ℕ) (hk : 2 ≤ k) (hN : 3 ≤ N) (θ : ℝ) (hθ : 0 < θ)
+    (hθ' : θ < Real.pi / 2) (s : ℕ) (a : Fin s → Fin k → ℂ)
+    (ha : ∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ)
+    (horder : (List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ ghighDeg k N) :
+    1 / (2 * Real.sin θ) ≤ s
+
+theorem PositiveSplitting.stages_liminf_two_arg (k N : ℕ) (hk : 2 ≤ k) (hN : 3 ≤ N) (δ : ℝ) (hδ : 0 < δ) :
+    ∃ θ₀ > 0, ∀ θ : ℝ, 0 < θ → θ < θ₀ → ∀ (s : ℕ) (a : Fin s → Fin k → ℂ),
+      (∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ) →
+      (List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ ghighDeg k N →
+      (129713 / 100000 - δ) / θ ≤ s
+
+theorem PositiveSplitting.stages_upper_every_arg (k N : ℕ) :
+    ∃ C : ℝ, ∀ θ : ℝ, 0 < θ → θ < Real.pi / 2 → ∃ (s : ℕ) (a : Fin s → Fin k → ℂ),
+      (s : ℝ) ≤ C / θ ∧
+      (∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ) ∧
       (List.ofFn fun i => block N (a i)).prod - gexpTrunc N (∑ j, gen j) ∈ ghighDeg k N
 
-theorem PositiveSplitting.positive_splitting (N : ℕ) :
-    ∃ (s : ℕ) (a b : Fin s → ℂ), (∀ i, 0 < (a i).re ∧ 0 < (b i).re) ∧
-      (List.ofFn fun i => expTrunc N (a i • X 0) * expTrunc N (b i • X 1)).prod
-        - expTrunc N (X 0 + X 1) ∈ highDeg N
+theorem PositiveSplitting.stages_upper_lim_arg (δ : ℝ) (hδ : 0 < δ) :
+    ∃ θ₀ > 0, ∀ θ : ℝ, 0 < θ → θ < θ₀ → ∃ (s : ℕ) (a : Fin s → Fin 2 → ℂ),
+      (s : ℝ) ≤ (1436745 / 1000000 + δ) / θ ∧
+      (∀ i j, a i j ≠ 0 ∧ |Complex.arg (a i j)| ≤ θ) ∧
+      (List.ofFn fun i => block 3 (a i)).prod - gexpTrunc 3 (∑ j, gen j) ∈ ghighDeg 2 3
 
 theorem PositiveSplitting.flow_positive_splitting (N : ℕ) :
     ∃ (s : ℕ) (α β : Fin s → ℂ), (∀ i, 0 < (α i).re ∧ 0 < (β i).re) ∧
@@ -36,22 +65,32 @@ theorem PositiveSplitting.flow_positive_splitting (N : ℕ) :
             (fun g x => g x) x₀‖ ≤ C * ‖T‖ ^ (N + 1)
 ```
 
+`PositiveSplitting.sector_iff_arg` identifies the sector $`0<\operatorname{Re}z`$, $`\lvert\operatorname{Im}z\rvert\le\tan\theta\,\operatorname{Re}z`$ with the nonzero $`z`$ of argument at most $`\theta`$ in absolute value.
+
 ## What is checked
 
-- **Lean 4.** `PositiveSplitting.sector_splitting` and `PositiveSplitting.positive_splitting` state Theorem 1.2 and Corollary 1.3 of the paper, the identities in the truncated free algebra; `PositiveSplitting.flow_sector_splitting` and `PositiveSplitting.flow_positive_splitting` state Theorem 5.3 and Corollary 5.4, the estimates on compositions of local flows of maps analytic at a point of a complex Banach space; `PositiveSplitting.exists_isLocalFlow` and `PositiveSplitting.IsLocalFlow.unique` are Proposition 5.2, the existence and uniqueness of the local flow of a field analytic at a point. The definitions they use are those of `PositiveSplitting/Challenge.lean`; Section 7 of the paper says how they encode the statements. The short argument after Corollary 5.4 that the flows of the question are these local flows is written in the paper.
-- **Axioms and Comparator.** The six theorems use only the axioms `propext`, `Classical.choice` and `Quot.sound`: no `sorry`, no `native_decide`. CI runs Comparator on them against `PositiveSplitting/Challenge.lean`, which imports only Mathlib, with nanoda, a second implementation of the Lean kernel, checking every declaration they depend on. [`STATEMENTS.md`](STATEMENTS.md) gives, for each numbered statement of the paper, its Lean declarations.
+- **Lean 4.** Every theorem of the paper is proved in Lean 4, with no hypothesis beyond those of its statement. [`STATEMENTS.md`](STATEMENTS.md) gives the Lean declarations of each numbered statement of the paper.
+- **Axioms and Comparator.** The eighteen theorems below use only the axioms `propext`, `Classical.choice` and `Quot.sound`: no `sorry`, no `native_decide`. CI runs Comparator on them against statement files that import only Mathlib, with nanoda, a second implementation of the Lean kernel, checking every declaration they depend on.
+
+| Configuration | Statements | Theorems |
+| --- | --- | --- |
+| `config.json` | existence of the methods, in the free algebra and for flows (`PositiveSplitting/Challenge.lean`) | `sector_splitting`, `positive_splitting`, `flow_sector_splitting`, `flow_positive_splitting`, `exists_isLocalFlow`, `IsLocalFlow.unique` |
+| `config-stages.json` | the number of stages (`PositiveSplitting/ChallengeStages.lean`) | `sector_iff_arg`, `stages_lower`, `stages_lower_arg`, `stages_lower_two`, `stages_liminf_two`, `stages_upper`, `stages_upper_eps`, `stages_upper_lim`, `stages_upper_every`, `stages_liminf_two_arg`, `stages_upper_every_arg`, `stages_upper_lim_arg` |
 
 CI (`.github/workflows/ci.yml`) reruns all of it before every release: the Lean build, the axioms, a scan of the sources of `PositiveSplitting/`, and Comparator with nanoda. The logs of that run give the time of each step.
 
 ## Layout
 
-| Path                                                                       | Content                                                                                              |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `PositiveSplitting/Part1/`                                                 | the proof of the identities (Lean and Mathlib `v4.34.1`); `Defs.lean` holds the definitions of their statements |
-| `PositiveSplitting/Flow/`                                                  | the proof of the statements on flows; `Defs.lean` holds the definitions of their statements          |
-| `PositiveSplitting/Challenge.lean`, `PositiveSplitting/Solution.lean`, `config.json` | the six statements with `sorry`, their proofs, and the Comparator configuration           |
-| `code/formal-proof/`                                                       | the build script of CI, the axiom check and the facts of the badges                                  |
-| `paper/`                                                                   | the TeX source and `statement_map.sh` (which writes `STATEMENTS.md`)                                 |
+| Path | Content |
+| --- | --- |
+| `PositiveSplitting/Part1/` | the existence of the methods in the truncated free algebra (Sections 2 to 4 of the paper); `Defs.lean` holds the definitions of their statements |
+| `PositiveSplitting/Flow/` | the statements on flows (Section 5); `Defs.lean` holds the definitions of their statements |
+| `PositiveSplitting/Stages/` | the lower bounds (Section 6) and the family at order 3 with its contraction (Section 7) |
+| `PositiveSplitting/Stages/UN/` | the upper bound at every order (Section 8) |
+| `PositiveSplitting/Challenge*.lean`, `PositiveSplitting/Solution.lean`, `config.json`, `config-stages.json` | the statements with `sorry`, their proofs, and the Comparator configurations |
+| `code/formal-proof/` | the build script of CI, the axiom check and the facts of the badges |
+| `code/numbers/` | the PARI/GP scripts that compute the numbers of the table and the constants the paper prints, with their outputs |
+| `paper/` | the TeX source and `statement_map.sh` (which writes `STATEMENTS.md`) |
 
 ## Check and reuse
 
@@ -61,17 +100,17 @@ Fast check, with the build of the release:
 lake exe cache get          # Mathlib, from its cache
 lake build :release         # this package, from the release archive
 lake build --no-build       # nothing left to build
-rm -f .lake/build/lib/lean/PositiveSplitting/Challenge.* .lake/build/ir/PositiveSplitting/Challenge.*
-# then Comparator, as the job comparator of .github/workflows/ci.yml runs it
+rm -f .lake/build/{lib/lean,ir}/PositiveSplitting/Challenge*
+# then Comparator, as the job comparator of .github/workflows/ci.yml runs it, once per configuration
 ```
 
-Full check, from source, then Comparator with nanoda on the six theorems (times measured on one machine with an AMD Ryzen 9 5900X processor and 64 GB of memory):
+Full check, from source, then Comparator with nanoda on the eighteen theorems:
 
 ```sh
-lake exe cache get    # Mathlib, from its cache: about 2 minutes
-lake build           # this package: about 2 minutes
+lake exe cache get
+lake build
 lake env lean code/formal-proof/main_axioms.lean
-# then Comparator, as the job comparator of .github/workflows/ci.yml runs it: about 2 minutes
+# then Comparator, as the job comparator of .github/workflows/ci.yml runs it, once per configuration
 ```
 
 As a dependency:
@@ -80,16 +119,17 @@ As a dependency:
 [[require]]
 name = "positive-splitting"
 git = "https://github.com/mt0-svg/positive-splitting"
-rev = "v1.0.0"
+rev = "v2.0.0"
 ```
 
 with the toolchain `leanprover/lean4:v4.34.1` and Mathlib `v4.34.1`; then `lake update positive-splitting`, `lake exe cache get` and `lake build`, which downloads the build archive of the release.
 
 ## Built on
 
-- [Mathlib](https://github.com/leanprover-community/mathlib4) (Apache 2.0): the free algebra, two-sided quotients, normed algebras and the exponential of nilpotent elements, the geometric Hahn-Banach theorem, roots of unity, analytic maps, the mean value inequality, the Picard and Lindelöf theorem, Gronwall's inequality and the uniqueness of solutions of Lipschitz differential equations; required as a Lake dependency.
-- [Comparator](https://github.com/leanprover/comparator) and [nanoda](https://github.com/ammkrn/nanoda_lib) (Apache 2.0): the statement check and the second kernel of CI.
-- The mathematics it answers and builds on is credited in the paper: the question is Open problem 1 of K. Beauchard, A. Busnot Laurent and F. Marbach, Control theory and splitting methods, [arXiv:2407.02127](https://arxiv.org/abs/2407.02127).
+- [Mathlib](https://github.com/leanprover-community/mathlib4) (Apache 2.0): the free algebra, two-sided quotients, normed algebras and the exponential of nilpotent elements, the geometric Hahn-Banach theorem, roots of unity, analytic maps, the mean value inequality, the Picard and Lindelöf theorem, Gronwall's inequality, the uniqueness of solutions of Lipschitz differential equations, the implicit function theorem, interval integrals and the complex argument; required as a Lake dependency.
+- [Comparator](https://github.com/leanprover/comparator), [landrun](https://github.com/Zouuup/landrun) and [nanoda](https://github.com/ammkrn/nanoda_lib): the statement check and the second kernel of CI.
+- [PARI/GP](https://pari.math.u-bordeaux.fr): the numbers of the table, and the data of the contraction at order 3, which the Lean proof checks.
+- The mathematics it answers and builds on is credited in the paper: the question is Open problem 1 of K. Beauchard, A. Busnot Laurent and F. Marbach, Control theory and splitting methods, [arXiv:2407.02127](https://arxiv.org/abs/2407.02127), and the upper bound at every order follows their construction of Section 5.4 there.
 
 ## Citation
 

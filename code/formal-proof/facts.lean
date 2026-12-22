@@ -2,9 +2,9 @@ import Lean
 import PositiveSplitting.Solution
 
 /-! For the badges of ci.yml: the hypotheses of the main theorem on two operators, whose statement sets no condition
-(its binders whose type is a proposition), and the axioms used by the theorems of config.json. The conditions of the
-other five are those of the paper: a positive slope for the sector, a complete space, analytic vector fields and their
-local flows. Run with `lake env lean code/formal-proof/facts.lean`. -/
+(its binders whose type is a proposition), and the axioms used by the theorems of config.json and config-stages.json. The conditions of the others are those of the
+paper: a positive slope or angle for the sector, the order and the number of operators, a complete space, analytic
+vector fields and their local flows. Run with `lake env lean code/formal-proof/facts.lean`. -/
 
 open Lean Meta in
 #eval show MetaM Unit from do
@@ -16,7 +16,12 @@ open Lean Meta in
       xs.foldlM (fun k x => do return if ← isProp (← inferType x) then k + 1 else k) 0)
   for n in [``PositiveSplitting.positive_splitting, ``PositiveSplitting.sector_splitting,
       ``PositiveSplitting.flow_sector_splitting, ``PositiveSplitting.flow_positive_splitting,
-      ``PositiveSplitting.IsLocalFlow.unique, ``PositiveSplitting.exists_isLocalFlow] do
+      ``PositiveSplitting.IsLocalFlow.unique, ``PositiveSplitting.exists_isLocalFlow,
+      ``PositiveSplitting.sector_iff_arg, ``PositiveSplitting.stages_lower, ``PositiveSplitting.stages_lower_arg,
+      ``PositiveSplitting.stages_lower_two, ``PositiveSplitting.stages_liminf_two,
+      ``PositiveSplitting.stages_upper, ``PositiveSplitting.stages_upper_eps, ``PositiveSplitting.stages_upper_lim,
+      ``PositiveSplitting.stages_upper_every, ``PositiveSplitting.stages_liminf_two_arg,
+      ``PositiveSplitting.stages_upper_every_arg, ``PositiveSplitting.stages_upper_lim_arg] do
     for a in ← collectAxioms n do
       unless axs.contains a do axs := axs.push a
   IO.println s!"hypotheses {hyps}"

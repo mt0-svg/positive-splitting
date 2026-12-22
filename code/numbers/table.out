@@ -1,0 +1,29 @@
+Published methods (printed digits):
+  order 3, s = 3 (Emb 3/2 A c): largest |arg| 27.7243007557 deg; order 3 residual 4.58 e-19, order 4 residual 1.77 e-2
+  order 4, s = 5 (Emb 4/3 A c): largest |arg| 32.4474853503 deg; order 4 residual 1.54 e-9, order 5 residual 2.38 e-4
+
+Bounds on s at angle theta (degrees); eps = tan(theta)
+theta | 1/(2 sin) | (L2) | from below | from above, N = 3: 82 n | AHKK, N = 3 | AHKK, N = 4 (five stages, every coefficient nonzero)
+   45 |     0.707 |   -18.390 |      1 |    246 (n = 3) | 3 | 5
+   35 |     0.872 |   -17.697 |      1 |    246 (n = 3) | 3 | 5
+   30 |     1.000 |   -17.198 |      1 |    246 (n = 3) | 3 | -
+   20 |     1.462 |   -15.581 |      2 |    246 (n = 3) | - | -
+   10 |     2.879 |   -11.333 |      3 |    246 (n = 3) | - | -
+    5 |     5.737 |    -3.559 |      6 |    246 (n = 3) | - | -
+    2 |    14.327 |    18.974 |     19 |    246 (n = 3) | - | -
+    1 |    28.649 |    56.219 |     57 |    246 (n = 3) | - | -
+  0.5 |    57.297 |   130.582 |    131 |    246 (n = 3) | - | -
+  0.1 |   286.479 |   725.178 |    726 |    902 (n = 11) | - | -
+ 0.01 |  2864.789 |  7413.993 |   7414 |   8856 (n = 108) | - | -
+
+As theta -> 0: theta s >= 1.29713 - o(1) (L2); theta s <= 1.436745 + o(1) (Ulim); s <= 1.536129812/eps + 246 (U)
+(L2) exceeds (L1) for theta below 2.5052 deg
+from above at N = 3: 246 stages for every theta >= 0.357775 deg (tan theta >= 1.536129812/246)
+
+Rows of the table of the paper (order 3, two operators; from below: every N >= 3; - : none published)
+order 3, 30 deg | 1 | 3 | 3
+order 3, 10 deg | 3 | 246 | -
+order 3, 1 deg | 57 | 246 | -
+order 3, 0.1 deg | 726 | 902 | -
+order 3, 0.01 deg | 7414 | 8856 | -
+order 3, theta -> 0 | 1.297/theta | 1.437/theta | -

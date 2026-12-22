@@ -6,12 +6,13 @@
 \usepackage{amsmath,amssymb}
 \usepackage[table]{xcolor}
 \usepackage{array}
+\usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage[margin=1in]{geometry}
 \usepackage{url}
 \usepackage[pdfauthor={311859884+mt0-svg@users.noreply.github.com},
             pdftitle={Splitting methods of arbitrary order with all coefficients in an arbitrarily narrow sector},
-            pdfkeywords={splitting methods, complex coefficients, positive real part, order conditions, free associative algebra, convex cones, Lean 4, formal verification},
+            pdfkeywords={splitting methods, complex coefficients, positive real part, order conditions, number of stages, free associative algebra, convex cones, Lean 4, formal verification},
             bookmarksnumbered=true]{hyperref}
 \hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
 \makeatletter\g@addto@macro\UrlBreaks{\do\.\do\_}\makeatother
@@ -26,9 +27,12 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
 \numberwithin{equation}{section}
 
 % The map from the paper to the checks, next to each \label; these macros print nothing.
@@ -40,25 +44,44 @@
 % the Lean declaration named in the last sentence of a proof
 \DeclareUrlCommand\decl{\urlstyle{tt}}
 
+% The constants of the stage counts at order 3, one place for the whole paper (Theorem 1.1, Table 1,
+% Sections 6, 7 and 10). The abstract repeats the two asymptotic constants rounded to three decimals.
+%   lower, as theta -> 0 and in the explicit bound: Theorem 6.1 (stages_lower_two, stages_liminf_two),
+%     with \Ca and \Cb;
+%   upper, for every n >= 3: Theorem 7.1(i), (ii) (stages_upper, stages_upper_eps);
+%   upper, as theta -> 0: Theorem 7.1(iii) (stages_upper_lim).
+\newcommand{\lowerkappa}{1.29713}
+\newcommand{\Ca}{13.2727}
+\newcommand{\Cb}{4.1144}
+\newcommand{\upperU}{1.536129812}
+\newcommand{\upperkappa}{1.436745}
+% the same, rounded to three decimals (down for the lower, up for the upper constant), for Table 1
+\newcommand{\lowerkappatab}{1.297}
+\newcommand{\upperkappatab}{1.437}
+
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\cA}{\mathcal{A}}
 \newcommand{\cF}{\mathcal{F}}
 \newcommand{\cC}{\mathcal{C}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cI}{\mathcal{I}}
 \renewcommand{\Re}{\operatorname{Re}}
 \renewcommand{\Im}{\operatorname{Im}}
 \newcommand{\cl}{\operatorname{cl}}
 \newcommand{\spanR}{\operatorname{span}_{\R}}
+\newcommand{\ad}{\operatorname{ad}}
 
+\raggedbottom
 \begin{document}
 
 \title[Splitting methods in a narrow sector]{Splitting methods of arbitrary order with all coefficients in an arbitrarily narrow sector}
 \author{\authorlink}
-\thanks{2020 {\em Mathematics Subject Classification.} Primary: 65L05; Secondary: 16S10, 93B05, 03B35.\\\indent
-{\em Key words and phrases.} Splitting methods; complex coefficients; positive real part; order conditions; free associative algebra; convex cones; Lean~4.}
+\thanks{2020 {\em Mathematics Subject Classification.} Primary: 65L05; Secondary: 65M12, 16S10, 93B05, 03B35.\\\indent
+{\em Key words and phrases.} Splitting methods; complex coefficients; positive real part; order conditions; number of stages; free associative algebra; convex cones; Lean~4.}
 
 \begin{abstract}
-A splitting method approximates the flow of a sum of vector fields by a composition of flows of the summands, run for complex multiples of the time step. We prove that for every number of summands, every order and every angle $0<\theta<\pi/2$, there is a splitting method of that order all of whose coefficients have positive real part and argument at most $\theta$ in absolute value. For two summands this answers the question of Beauchard, Busnot Laurent and Marbach whether splitting methods of arbitrary order exist with all coefficients of positive real part. The proof is an induction on the order in the truncated free associative algebra. The leading errors of the methods of a given order form a convex cone; averaging a separating linear form over a substitution twisted by roots of unity shows that this cone is a linear space, and dilated methods then cancel any leading error. The result is an existence theorem, and its proof is formalized in Lean~4 with Mathlib.
+A splitting method approximates the flow of a sum of vector fields by a composition of flows of the summands, each run for a complex multiple of the time step. For parabolic problems these multiples must lie in a sector $\lvert\arg z\rvert\le\theta$ around the positive axis. We prove that for every number of summands and every order there are such methods in every sector, and that from order $3$ on the least number of stages they need is of the order of $1/\theta$. A method of order at least $3$ needs at least $1/(2\sin\theta)$ stages, and at least $1.297/\theta$ for small $\theta$. For each order, a constant times $1/\theta$ stages suffice; at order $3$ with two summands, $1.437/\theta$ stages suffice for small $\theta$. For two summands the existence answers a question of Beauchard, Busnot Laurent and Marbach. All theorems are proved in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -71,7 +94,7 @@ A splitting method approximates the flow of a sum of vector fields by a composit
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth} >{\raggedright\arraybackslash}p{0.7\textwidth}}
 \rowcolor{black!6}
 \multicolumn{2}{>{\raggedright\arraybackslash}p{0.93\textwidth}}{\textit{This is AI-generated research: the results, proofs and code were found and written by AI. Credit goes to all the humans whose work it builds on.}}\\
-\badge{leangreen}{Proved in Lean 4} & Theorems~\ref{thm:main} and~\ref{thm:flow} and Corollaries~\ref{cor:two} and~\ref{cor:flow}, the last of which answers Question~\ref{q:BLM}, are proved in Lean~4 with Mathlib, with no hypothesis and only the standard axioms (\path{PositiveSplitting.sector_splitting}, \path{PositiveSplitting.positive_splitting}, \path{PositiveSplitting.flow_sector_splitting} and \path{PositiveSplitting.flow_positive_splitting}).\\
+\badge{leangreen}{Proved in Lean 4} & All the theorems of this paper, such as \path{PositiveSplitting.stages_upper_every} and \path{PositiveSplitting.sector_splitting}, with no hypothesis beyond those of their statements and only the standard axioms.\\
 \rowcolor{black!6}
 \multicolumn{2}{>{\raggedright\arraybackslash}p{0.93\textwidth}}{Lean proofs and the \TeX{} source: \href{\repo}{\texttt{github.com/mt0-svg/positive-splitting}}}\\
 \end{tabular}
@@ -80,21 +103,80 @@ A splitting method approximates the flow of a sum of vector fields by a composit
 \clearpage
 \section{Introduction}\label{sec:intro}
 
-We prove that splitting methods of every order exist for any number of operators with all coefficients in any sector $\lvert\arg z\rvert\le\theta$, $0<\theta<\pi/2$, of the complex plane. For two operators this answers a question of Beauchard, Busnot Laurent and Marbach (Question~\ref{q:BLM}).
+This paper counts the stages of splitting methods whose coefficients all lie in a narrow sector around the positive real axis. Table~\ref{tab:stages} gives its bounds at a few angles $\theta$, at order~$3$ for two operators.
 
-A splitting method approximates the solution of $\dot x=f_0(x)+f_1(x)+\cdots+f_p(x)$ by a composition of flows of the $f_j$, each run for a time $aT$, where $T$ is the step and the coefficients $a$ are fixed numbers. When a flow can be run only forward, as for the heat equation and other parabolic problems, the coefficients must have nonnegative real part. With real nonnegative coefficients the order is at most~$2$ \cite[p.~205]{She89}, \cite[Theorem~3]{Suz91}, \cite[Theorems~1 to~3 and Corollary~4]{GK96}, \cite{BC05}, as recalled in \cite[Section~1.1]{BLM}. Complex coefficients with positive real part were used for parabolic problems by Castella, Chartier, Descombes and Vilmart \cite{CCDV09} and by Hansen and Ostermann \cite{HO09}. Beauchard, Busnot Laurent and Marbach write $(\mathbb A,\mathbb B)$ for the methods whose coefficients on $f_0$ lie in $\mathbb A$ and whose coefficients on $f_1$ lie in $\mathbb B$, with $\C^+$ the open right half plane, and they ask the following question (their Definition~1.5 of a splitting method of order $N$ is recalled in Section~\ref{sec:flows}).
+% The table of the introduction. Numbers: code/numbers/table.gp, table.out.
+\begin{table}[!h]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{2.2em}}c@{\hspace{2.2em}}c@{\hspace{2.2em}}c@{}}
+\toprule
+$\theta$ & from below & from above & known before\\
+\midrule
+$30^\circ$ & $1$ & $3$ & $3$\\
+$10^\circ$ & $3$ & $246$ & none\\
+$1^\circ$ & $57$ & $246$ & none\\
+$0.1^\circ$ & $726$ & $902$ & none\\
+$0.01^\circ$ & $7414$ & $8856$ & none\\
+$\theta\to0$ & $\lowerkappatab/\theta$ & $\upperkappatab/\theta$ & none\\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\caption{The least number of stages of a method of order~$3$ for two operators whose coefficients all have an argument of at most $\theta$ in absolute value. The bounds come from Theorems~\ref{thm:stages}, \ref{thm:lower} and~\ref{thm:upper3}; the method with three stages at $30^\circ$ was known (Section~\ref{sec:related}).}\label{tab:stages}
+\end{table}
+
+A splitting method approximates the solution of $\dot x=f_0(x)+f_1(x)+\cdots+f_p(x)$ by a composition of flows of the $f_j$, each run for a time $aT$, where $T$ is the step and the coefficients $a$ are fixed complex numbers. For the heat equation and other parabolic problems the flows can be run only for times $t$ in a sector $\lvert\arg t\rvert<\varphi$, and a splitting method keeps its order on such problems when its coefficients lie in that sector \cite[Theorem~3.1]{HO09}. With real nonnegative coefficients the order is at most~$2$ \cite[p.~205]{She89}, \cite[Theorem~3]{Suz91}, \cite[Theorems~1 to~3 and Corollary~4]{GK96}, \cite{BC05}, so the coefficients must be complex, and the narrower the sector, the more stages a method needs.
+
+The order of a splitting method is a property of a product of exponentials of formal variables. Let $\cA_N$ be the free associative algebra over $\C$ on letters $X_0,\dots,X_p$, modulo the span of the words of length greater than $N$. An element $x$ of $\cA_N$ without constant term satisfies $x^{N+1}=0$, and $e^x=\sum_{n=0}^{N}x^n/n!$. A \emph{splitting method of order $N$ with $s$ stages} for $p+1$ operators is a family of complex numbers $a_{i,j}$, for $1\le i\le s$ and $0\le j\le p$, with
+\begin{equation}\label{eq:main}
+\prod_{i=1}^{s} e^{a_{i,0}X_0}\,e^{a_{i,1}X_1}\cdots e^{a_{i,p}X_p}=e^{X_0+X_1+\cdots+X_p}\quad\text{in }\cA_N .
+\end{equation}
+Such coefficients give a method of order $N$ for all vector fields $f_0,\dots,f_p$ analytic near a point of a complex Banach space (Theorem~\ref{thm:flow}). For $0<\theta<\pi/2$, a \emph{$\theta$-method} is a solution of~\eqref{eq:main} with every $a_{i,j}$ nonzero and $\lvert\arg a_{i,j}\rvert\le\theta$, and $s_p(N,\theta)$ is the least number of stages of a $\theta$-method. It is finite for every $N$ and every $\theta$ (Theorem~\ref{thm:main}), and it does not decrease when $N$ grows. Parts~(i) and~(ii) of the next theorem bound it from below, and parts~(iii) and~(iv) from above.
+
+\begin{theorem}\label{thm:stages}\lean{PositiveSplitting.stages_lower_arg, PositiveSplitting.stages_liminf_two_arg, PositiveSplitting.stages_upper_every_arg, PositiveSplitting.stages_upper_lim_arg}
+Let $p\ge1$ and $N\ge1$ be integers.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $N\ge3$ and $0<\theta<\pi/2$, every $\theta$-method has $s\ge1/(2\sin\theta)$.
+\item If $N\ge3$, for every $\delta>0$ there is $\theta_0\in(0,\pi/2)$ such that, for every $\theta\in(0,\theta_0)$, every $\theta$-method has $s\ge(\lowerkappa-\delta)/\theta$.
+\item There is a real number $C$ such that, for every $\theta\in(0,\pi/2)$, some $\theta$-method has $s\le C/\theta$.
+\item If $p=1$ and $N=3$, for every $\delta>0$ there is $\theta_0\in(0,\pi/2)$ such that, for every $\theta\in(0,\theta_0)$, some $\theta$-method has $s\le(\upperkappa+\delta)/\theta$.
+\end{enumerate}
+\end{theorem}
+
+Sections~\ref{sec:lower} to~\ref{sec:upperN} prove these bounds in terms of the slope $\varepsilon=\tan\theta$ of the sector, some of them with explicit corrections: a lower bound for every $\varepsilon$ (Theorem~\ref{thm:lower}) and methods with $82\,n$ stages for every $n\ge3$ (Theorem~\ref{thm:upper3}); Lemma~\ref{lem:arg} turns them into bounds in the angle. The bound $1/(2\sin\theta)$ is the better lower bound above about $2.505^\circ$, where the two bounds cross, and that of Theorem~\ref{thm:lower}\textup{(ii)} at $\varepsilon=\tan\theta$ below. For $\theta=1^\circ$, a method of order $3$ for two operators needs at least $57$ stages, and $246$ suffice. Table~\ref{tab:stages} gives these bounds at other angles, from Theorems~\ref{thm:lower} and~\ref{thm:upper3} at $\varepsilon=\tan\theta$; its lower bounds hold at every order $N\ge3$ and for any number of operators, and its upper bounds come from Theorem~\ref{thm:upper3}\textup{(i)}, and as $\theta\to0$ from Theorem~\ref{thm:upper3}\textup{(iii)}, except at $30^\circ$, where the upper bound $3$ is a method of Auzinger, Hofstätter, Ketcheson and Koch. Among the methods with complex coefficients printed in the sources of Section~\ref{sec:related}, those with the smallest largest argument are, at order~$3$, this palindromic scheme with three stages and largest argument $27.724^\circ$ \cite[Section~5.1]{AHKK17}, with coefficients printed on Koch's web page \cite{KochSplit}, every other one being at $30^\circ$ or more; at order~$4$, the composition of four Strang steps of Prosen and Pi\v{z}orn \cite[Section~2]{PP06}, and of Castella, Chartier, Descombes and Vilmart \cite[Section~2.2.2 and Proposition~2.8]{CCDV09} and Hansen and Ostermann \cite[Section~2.2, Theorem~2.4 and Table~2]{HO09}, with five stages, one coefficient zero and largest argument $30^\circ$, and, with five stages and every coefficient nonzero, a palindromic scheme of Auzinger, Hofstätter, Ketcheson and Koch with largest argument $32.447^\circ$ \cite[Section~5.1]{AHKK17}.
+
+For two operators, Beauchard, Busnot Laurent and Marbach write $(\mathbb A,\mathbb B)$ for the methods whose coefficients on $f_0$ lie in $\mathbb A$ and whose coefficients on $f_1$ lie in $\mathbb B$, with $\C^+$ the open right half plane, and they ask the following question (their Definition~1.5 of a splitting method of order $N$ is recalled in Section~\ref{sec:flows}).
 
 \begin{question}[{Beauchard, Busnot Laurent and Marbach \cite[Section~1.4, Open problem~1]{BLM}}]\label{q:BLM}\nolean{a question; Corollary 5.4 answers it}
 ``Do there exist $(\C^+,\C^+)$ splitting methods of arbitrary order?''
 \end{question}
 
-The order of a splitting method is a property of a product of exponentials of formal variables. Let $\cA_N$ be the free associative algebra over $\C$ on letters $X_0,\dots,X_p$, modulo the span of the words of length greater than $N$. An element $x$ of $\cA_N$ without constant term satisfies $x^{N+1}=0$, and $e^x=\sum_{n=0}^{N}x^n/n!$. For $p=1$, coefficients that satisfy~\eqref{eq:two} below form a splitting method of order $N$ for all vector fields $f_0,f_1$ analytic near a point (Theorem~\ref{thm:flow}).
+Theorem~\ref{thm:main} below says that~\eqref{eq:main} has solutions with all coefficients in any sector $\lvert\arg z\rvert\le\theta$, at every order, for any number of operators. By Corollary~\ref{cor:flow} and Proposition~\ref{prop:flow}, its coefficients for $p=1$ form a $(\C^+,\C^+)$ splitting method of order $N$ in the sense of \cite[Definition~1.5]{BLM}, so the answer to Question~\ref{q:BLM} is yes.
+
+\subsection*{The method}
+Theorem~\ref{thm:main} is proved by an induction on the order in $\cA_N$, which uses no formula for the logarithm of a product of exponentials. The leading errors of the products of order $m$ with coefficients in the sector form a convex cone; averaging a separating linear form over a substitution twisted by roots of unity shows that this cone is a linear space, and products dilated by small factors then cancel any leading error. This gives no bound on $s$. The lower bounds of Theorem~\ref{thm:stages} read three of the conditions of order~$3$ as integrals along the path of the partial sums of the coefficients: the real part of one of them sets the zigzag of the path, of size about $1/s$, against its excursion in the imaginary direction, of size at most $\tan\theta$. The upper bound at order~$3$ is an explicit family with $82\,n$ stages, whose two free complex parameters solve the order conditions by a contraction. At every order, products of exponentials $e^{\mu(Y+\sum_jw_jZ_j)}$, with $Y=X_0+\cdots+X_p$ and $Z_j=X_j-Y/(p+1)$, are made exactly of order $N$ by products over roots of unity, as Beauchard, Busnot Laurent and Marbach do for their controls \cite[Section~5.4]{BLM}; each factor is then realized by $n$ small staircase cells whose coefficients have arguments of size $1/n$, and the implicit function theorem solves the order conditions for every large $n$.
+
+The proof has the following steps.
+\begin{enumerate}[label=(\arabic*)]
+\item Theorem~\ref{thm:main} follows from Proposition~\ref{prop:A}: every product of exponentials of linear forms with coefficients in the sector is a limit of splitting products of the same order and time (Section~\ref{sec:setting}).
+\item Under that statement at order $m$, the errors of order $m$ fill a linear space (Lemma~\ref{lem:cone}, Section~\ref{sec:cone}).
+\item At order $1$ the statement is the Lie product formula, and the passage from $m$ to $m+1$ cancels the error of an approximation by dilated splitting products (Section~\ref{sec:induction}).
+\item The same coefficients satisfy the estimate of a splitting method of order $N$ for vector fields analytic at a point of a complex Banach space, with given local flows (Section~\ref{sec:flows}).
+\item The lower bounds (i) and (ii) of Theorem~\ref{thm:stages}, by the order conditions along the path of partial sums and a constrained Rayleigh quotient on an interval (Section~\ref{sec:lower}).
+\item The bound (iv), by an explicit family and a contraction (Section~\ref{sec:upper3}).
+\item The bound (iii), by relaxed products of order $N$, cells of real coefficients whose product is $1$, and the implicit function theorem; the section ends with the proof of Theorem~\ref{thm:stages} (Section~\ref{sec:upperN}).
+\end{enumerate}
+Section~\ref{sec:related} discusses previous results, Section~\ref{sec:remarks} collects remarks and open questions, and Section~\ref{sec:lean} describes the formal proof.
+
+\subsection*{The formalization}
+Theorems~\ref{thm:stages}, \ref{thm:main} and~\ref{thm:flow}, Corollaries~\ref{cor:two} and~\ref{cor:flow} and every numbered statement of Sections~\ref{sec:setting} to~\ref{sec:upperN} are proved in Lean~4 with Mathlib, with no hypothesis beyond those of their statements and only the standard axioms. The written proofs follow the formal one, and each ends with the name of its main Lean declaration. Section~\ref{sec:flows} ends with the short argument, in the text, that the flows of \cite[Definition~1.5]{BLM} are the local flows of Proposition~\ref{prop:flow}.
+
+\section{Products of exponentials in the truncated free algebra}\label{sec:setting}
+
+This section sets up the objects of the proofs and proves the existence of the methods counted by Theorem~\ref{thm:stages}, in the following form.
 
 \begin{theorem}\label{thm:main}\lean{PositiveSplitting.sector_splitting, PositiveSplitting.exists_stair}
-Let $p\ge1$ and $N\ge1$ be integers and let $0<\theta<\pi/2$. There exist an integer $s$ and complex numbers $a_{i,j}$, for $1\le i\le s$ and $0\le j\le p$, with $\Re a_{i,j}>0$ and $\lvert\arg a_{i,j}\rvert\le\theta$ for all $i$ and~$j$, such that
-\begin{equation}\label{eq:main}
-\prod_{i=1}^{s} e^{a_{i,0}X_0}\,e^{a_{i,1}X_1}\cdots e^{a_{i,p}X_p}=e^{X_0+X_1+\cdots+X_p}\quad\text{in }\cA_N .
-\end{equation}
+Let $p\ge1$ and $N\ge1$ be integers and let $0<\theta<\pi/2$. There exist an integer $s$ and complex numbers $a_{i,j}$, for $1\le i\le s$ and $0\le j\le p$, with $\Re a_{i,j}>0$ and $\lvert\arg a_{i,j}\rvert\le\theta$ for all $i$ and~$j$, that satisfy~\eqref{eq:main}.
 \end{theorem}
 
 For two operators, with $\theta=\pi/4$, the theorem gives the following.
@@ -106,31 +188,7 @@ e^{a_1X_0}e^{b_1X_1}e^{a_2X_0}e^{b_2X_1}\cdots e^{a_sX_0}e^{b_sX_1}=e^{X_0+X_1}\
 \end{equation}
 \end{corollary}
 
-By Corollary~\ref{cor:flow} and Proposition~\ref{prop:flow}, the coefficients of Corollary~\ref{cor:two} form a $(\C^+,\C^+)$ splitting method of order $N$ in the sense of \cite[Definition~1.5]{BLM}, so the answer to Question~\ref{q:BLM} is yes. Theorem~\ref{thm:main} gives the same for $p+1$ operators, with all coefficients in an arbitrarily narrow sector around the positive axis (Theorem~\ref{thm:flow}). It is an existence theorem: the proof gives no bound on the number $s$ of blocks.
-
-\subsection*{What was known}
-Symmetric compositions of second order methods give $(\C^+,\C^+)$ methods up to order $14$ \cite{CCDV09,HO09}, \cite[Remark~2.4]{BCCM13}. Blanes, Casas, Chartier and Murua prove that within two families of recursive compositions, one built from a first order method and one of symmetric compositions of a symmetric second order method, every method of order at least $4$, respectively at least $16$, has a coefficient with negative real part \cite[Theorem~2.3]{BCCM13}; they give a composition of order $16$ with all coefficients of positive real part outside these families \cite[Remark~2.5]{BCCM13}. With only the coefficients $a_i$ of one operator constrained, they reach order $44$ with $\Re a_i\ge0$ \cite[Theorem~2.6]{BCCM13} and ask whether every order is reachable \cite[Remark~2.7]{BCCM13}. Beauchard, Busnot Laurent and Marbach answer this with $(\R^+,\C)$ methods of every order \cite[Theorem~1.11]{BLM}, through the controllability of an associated control system; the coefficients on the other operator are then unconstrained, and Question~\ref{q:BLM} asks for both. Blanes, Casas and Murua ask whether compositions of one symmetric second order method with coefficients of positive real part reach every order \cite[Section~2]{BCM10}; such compositions are splitting methods of a special form, the proof of Theorem~\ref{thm:main} does not produce methods of that form, and their question stays open.
-
-\subsection*{The method}
-The proof is an induction on the order in $\cA_N$; it uses no formula for the logarithm of a product of exponentials. Let $Y=X_0+\cdots+X_p$. A product of exponentials with coefficients in the sector that agrees with $e^{cY}$ up to degree $m$ has an error, its component of degree $m+1$ minus that of $e^{cY}$. Errors add when products are multiplied and scale by $\lambda^{m+1}$ under the dilation $X_j\mapsto\lambda X_j$, so the errors of order $m$ form a convex cone. The induction step shows that this cone is a linear space. If a real linear form were nonnegative on the cone and positive at one error, one could average it over the substitutions $X_j\mapsto Y/(p+1)+\mu\omega^k\bigl(X_j-Y/(p+1)\bigr)$, $\omega$ a root of unity of order $m+2$ and $0\le k\le m+1$. For small $\lvert\mu\rvert$ these substitutions map products with coefficients in the sector to products of exponentials of linear forms with coefficients in the sector, whose errors lie in the closure of the cone by the induction hypothesis, while the sum over $k$ of the substituted errors is $0$. So the form vanishes along a real segment of $\mu$, and the substituted error depends polynomially on $\mu$, which gives a contradiction at $\mu=1$. Complex coefficients enter only through these roots of unity of order at least~$3$. Once the cone is a linear space, the error of an approximation is cancelled by dilated products, as in the compositions of Creutz and Gocksch, Suzuki and Yoshida \cite{CG89,Suz90,Yos90}.
-
-Two works are closest. Beauchard, Busnot Laurent and Marbach sum a homogeneity dilation over the roots of unity in the truncated free algebra \cite[Proposition~5.8]{BLM}: they concatenate a control with its images under the dilation $X_1\mapsto\xi X_1$ of \cite[Proposition~3.6]{BLM}, $\xi$ running over the roots of unity of order $N$, and cancel the error exactly by induction on its valuation, with real positive times on $X_0$ and complex coefficients on $X_1$. Here only the vanishing of the sum at leading order is used, inside a separation argument. Agrachev and Gamkrelidze \cite{AG93} work with families of flows of analytic vector fields on a manifold. For a point $x_0$ they consider the set $\mathcal E_n$ of the vectors $\xi$ with $x_0\circ h(t)=x_0+t^n\xi+o(t^n)$ for a curve $h$ of the semigroup generated by the flows, with real time $t$. They prove that $\mathcal E_n$ is a convex cone, by reparametrizing and composing curves, and that if $\mathcal E_k=-\mathcal E_k$ for every $k<n$, then the closure of $\mathcal E_n$ contains $x_0\circ\Omega_{n-1}$ and $\mathcal E_n$ spans $x_0\circ\Omega_n$, in their notation \cite[Proposition~3.5]{AG93}; the proof cancels the lower jets order by order. The corollary of that proposition and \cite[Proposition~4.4]{AG93} run the same induction, the family is locally controllable at $x_0$ when $\mathcal E_n$ is the whole tangent space \cite[Proposition~3.4]{AG93}, and $\mathcal E_n=x_0\circ\Omega_n$ when the elements fixed by a finite group of symmetries of the family satisfy a condition \cite[Theorem~4.1]{AG93}. Their induction passes from one order to the next through the relative interior of the orbit of the semigroup in the space of jets \cite[Theorem~3.2]{AG93}, a result on open sets. Here it passes through the approximation statement $A(m)$ of Section~\ref{sec:setting}; the coefficients are complex and confined to a sector, the cone lies in the truncated free algebra, and the substitutions that average the form are not symmetries of the family and keep the sector only for small $\lvert\mu\rvert$.
-
-The proof has four steps.
-\begin{enumerate}[label=(\arabic*)]
-\item Theorem~\ref{thm:main} follows from Proposition~\ref{prop:A}: every product of exponentials of linear forms with coefficients in the sector is a limit of splitting products of the same order and time (Section~\ref{sec:setting}).
-\item Under that statement at order $m$, the errors of order $m$ fill a linear space (Lemma~\ref{lem:cone}, Section~\ref{sec:cone}).
-\item At order $1$ the statement is the Lie product formula, and the passage from $m$ to $m+1$ cancels the error of an approximation by dilated splitting products (Section~\ref{sec:induction}).
-\item The same coefficients satisfy the estimate of a splitting method of order $N$ for vector fields analytic at a point of a complex Banach space, with given local flows: a function of a composition of flows is expanded in powers of the time with Lie derivatives, in the reversed order of the factors (Section~\ref{sec:flows}).
-\end{enumerate}
-Section~\ref{sec:remarks} collects remarks and open questions, and Section~\ref{sec:lean} describes the formal proof.
-
-\subsection*{The formalization}
-Theorems~\ref{thm:main} and~\ref{thm:flow}, Corollaries~\ref{cor:two} and~\ref{cor:flow} and every numbered statement of Sections~\ref{sec:setting} to~\ref{sec:flows} are proved in Lean~4 with Mathlib, with no hypothesis and only the standard axioms. The written proofs follow the formal one, and each ends with the name of its main Lean declaration. Section~\ref{sec:flows} ends with the short argument, in the text, that the flows of \cite[Definition~1.5]{BLM} are the local flows of Proposition~\ref{prop:flow}.
-
-\section{Products of exponentials in the truncated free algebra}\label{sec:setting}
-
-This section sets up the objects of the proof and proves Theorem~\ref{thm:main} from one proposition, Proposition~\ref{prop:A}, which says that every product of exponentials of linear forms with coefficients in a sector is a limit of splitting products of the same order. Sections~\ref{sec:cone} and~\ref{sec:induction} prove it by induction on the order.
+The proof derives Theorem~\ref{thm:main} from one proposition, Proposition~\ref{prop:A}, which says that every product of exponentials of linear forms with coefficients in a sector is a limit of splitting products of the same order. Sections~\ref{sec:cone} and~\ref{sec:induction} prove it by induction on the order. Theorem~\ref{thm:upperN} gives the same existence with a bound on $s$, by another route.
 
 \subsection{The algebra}
 Fix integers $p\ge1$ and $N\ge1$. Let $\cA_N$ be the free associative algebra over $\C$ on the letters $X_0,\dots,X_p$ modulo the span of the words of length greater than $N$, so that the words of length at most $N$ form a basis of $\cA_N$. Let $V_d$ be the span of the words of length $d$ and $\cF_d=\bigoplus_{d'\ge d}V_{d'}$, with $\cF_d=0$ for $d>N$; then $\cF_d\cF_{d'}\subseteq\cF_{d+d'}$. For $x\in\cF_1$ we have $x^{N+1}=0$, and we put $e^x=\sum_{n=0}^{N}x^n/n!$. If $x,y\in\cF_1$ commute, then $e^{x+y}=e^xe^y$. The algebra $\cA_N$ has finite dimension and carries its unique vector space topology; multiplication and $x\mapsto e^x$ are continuous. We write
@@ -138,9 +196,17 @@ Fix integers $p\ge1$ and $N\ge1$. Let $\cA_N$ be the free associative algebra ov
 Y=X_0+X_1+\cdots+X_p .
 \]
 
-For $0<\theta<\pi/2$ let $S=\{z\in\C:\Re z>0,\ \lvert\Im z\rvert<\Re z\tan\theta\}$, the open sector $\lvert\arg z\rvert<\theta$. It is an open convex cone: it is stable under sums and under multiplication by positive reals.
+For $0<\theta<\pi/2$ let $S=\{z\in\C:\Re z>0,\ \lvert\Im z\rvert<\Re z\tan\theta\}$, the open sector $\lvert\arg z\rvert<\theta$. It is an open convex cone: it is stable under sums and under multiplication by positive reals. The closed sector is described in the same way, by the next lemma, which the statements of Sections~\ref{sec:lower} to~\ref{sec:upperN} use.
 
-\begin{definition}\label{def:products}\lean{PositiveSplitting.stair, PositiveSplitting.relax, PositiveSplitting.IsStair, PositiveSplitting.IsRelax}
+\begin{lemma}\label{lem:arg}\lean{PositiveSplitting.sector_iff_arg, PositiveSplitting.Stages.sector_iff_arg_aux}
+Let $0\le\theta<\pi/2$ and $z\in\C$. Then $z\ne0$ and $\lvert\arg z\rvert\le\theta$ if and only if $\Re z>0$ and $\lvert\Im z\rvert\le\tan\theta\,\Re z$.
+\end{lemma}
+
+\begin{proof}
+If $z\ne0$ and $\lvert\arg z\rvert\le\theta<\pi/2$, then $\Re z=\lvert z\rvert\cos\arg z>0$ and $\Im z/\Re z=\tan\arg z$, and $\tan$ is odd and increasing on $(-\pi/2,\pi/2)$, so $\lvert\Im z\rvert\le\tan\theta\,\Re z$. Conversely, if $\Re z>0$, then $z\ne0$, $\arg z\in(-\pi/2,\pi/2)$ and $\lvert\tan\arg z\rvert\le\tan\theta$, so $\lvert\arg z\rvert\le\theta$. This is \decl{PositiveSplitting.sector_iff_arg} in the formalization.
+\end{proof}
+
+\begin{definition}\label{def:products}\lean{PositiveSplitting.stair, PositiveSplitting.relax, PositiveSplitting.IsStair, PositiveSplitting.IsRelax, PositiveSplitting.HasOrder, PositiveSplitting.err}
 A \emph{splitting product} is an element of $\cA_N$ of the form
 \[
 \prod_{i=1}^{s}e^{a_{i,0}X_0}\,e^{a_{i,1}X_1}\cdots e^{a_{i,p}X_p},\qquad s\ge0,\ a_{i,j}\in S,
@@ -167,10 +233,10 @@ It fixes $Y$, and $\sigma_1$ is the identity. The dilation turns a splitting pro
 
 The step of Section~\ref{sec:induction} uses part~(i) of the next lemma, and Section~\ref{sec:cone} part~(ii).
 
-\begin{lemma}\label{lem:subst}\lean{PositiveSplitting.err_dil, PositiveSplitting.IsStair.dil, PositiveSplitting.isPolyFn_sig}
+\begin{lemma}\label{lem:subst}\lean{PositiveSplitting.err_dil, PositiveSplitting.IsStair.dil, PositiveSplitting.HasOrder.dil, PositiveSplitting.dil_zero_of_isStair, PositiveSplitting.continuous_dil, PositiveSplitting.isPolyFn_sig, PositiveSplitting.IsPolyFn.eval_zero}
 \begin{enumerate}[label=\textup{(\roman*)}]
 \item Let $P$ be a splitting product of order $m$ and time $c$ and let $\lambda\ge0$. Then $\delta_\lambda(P)$ is a splitting product of order $m$ and time $\lambda c$, with error $\lambda^{m+1}\Delta(P)$, and $\delta_0(P)=1$. The map $(\lambda,x)\mapsto\delta_\lambda(x)$ is continuous.
-\item For $E\in V_d$ there are $E_0,\dots,E_d\in V_d$ with $\sigma_\mu(E)=\sum_{q=0}^{d}\mu^qE_q$ for every $\mu\in\C$; in particular $E_0=\sigma_0(E)$.
+\item For $E\in V_d$ there are $E_0,\dots,E_d\in\cA_N$ with $\sigma_\mu(E)=\sum_{q=0}^{d}\mu^qE_q$ for every $\mu\in\C$; in particular $E_0=\sigma_0(E)$.
 \end{enumerate}
 \end{lemma}
 
@@ -195,7 +261,7 @@ Take $S$ as above. The element $e^Y$ is a relaxed product, with $s=1$ and all co
 Take $p=1$ and $\theta=\pi/4$ in Theorem~\ref{thm:main}, $a_i=a_{i,0}$ and $b_i=a_{i,1}$. This is \decl{PositiveSplitting.positive_splitting} in the formalization.
 \end{proof}
 
-\section{The cone of leading errors is a linear space}\label{sec:cone}
+\section{The cone of leading errors}\label{sec:cone}
 
 This section proves that, under $A(m)$, no linear form can be nonnegative on the errors of all splitting products of order $m$ without vanishing on them (Lemma~\ref{lem:cone}). Three properties of the substitution $\sigma_\mu$ carry the argument: it kills the error at $\mu=0$ (Lemma~\ref{lem:F1}), its values at $\mu\omega^j$, for the roots of unity $\omega^j$ of order $m+2$, sum to zero on an error (Lemma~\ref{lem:F2}), and for small $\lvert\mu\rvert$ it maps splitting products to relaxed products with coefficients in $S$ (Lemma~\ref{lem:F3}). Sums over roots of unity of substitutions also drive the construction of Beauchard, Busnot Laurent and Marbach \cite[Proposition~5.8]{BLM}, who concatenate a control $u$ with $\xi u,\dots,\xi^{N-1}u$, $\xi=e^{2i\pi/N}$, through the dilation $\Lambda_a$ of \cite[Proposition~3.6]{BLM}, which fixes $X_0$ and multiplies $X_1$ by~$a$; $\sigma_\mu$ plays the role of $\Lambda_\mu$ for the letters $Y$ and $X_j-Y/(p+1)$. Here only the vanishing of the sum at leading order is used, inside a separation argument. Cancelling terms by a finite group of symmetries of the inputs goes back to Sussmann \cite[Section~5]{Sus83}, \cite[Theorem~2.4 and Proposition~5.1]{Sus87}, whose theorem Beauchard, Busnot Laurent and Marbach apply with the group generated by $u\mapsto\xi u$ \cite[Section~5.3]{BLM}; averaging a nonnegative form over a compact group acting on an invariant closed convex cone is \cite[Proposition~1.6]{HN93}. The cone of errors below is not invariant under the substitutions: only the orbit $\mu\mapsto\sigma_\mu(\Delta(P))$ of a single error, for small $\lvert\mu\rvert$, stays in its closure.
 
@@ -207,7 +273,7 @@ If $P$ is a splitting product of order $m\ge1$ and time $c$, then $\sigma_0(\Del
 Since $\sigma_0(X_j)=Y/(p+1)$ for every $j$, the images of the factors of $P$ commute, and $\sigma_0(P)=e^{\tau Y}$ with $\tau$ the sum of all coefficients of $P$ divided by $p+1$. As $\sigma_0$ fixes $Y$ and is graded, $e^{\tau Y}-e^{cY}=\sigma_0(P-e^{cY})$ lies in $\cF_{m+1}\subseteq\cF_2$; its degree one component $(\tau-c)Y$ vanishes, and $Y\ne0$ in $\cA_N$ since $N\ge1$, so $\tau=c$. Hence $\sigma_0(P-e^{cY})=0$, and its component of degree $m+1$ is $\sigma_0(\Delta(P))=0$. This is \decl{PositiveSplitting.sig_zero_err} in the formalization.
 \end{proof}
 
-\begin{lemma}\label{lem:F2}\lean{PositiveSplitting.IsPolyFn.sum_roots, PositiveSplitting.sum_omega_pow}
+\begin{lemma}\label{lem:F2}\lean{PositiveSplitting.IsPolyFn.sum_roots, PositiveSplitting.sum_omega_pow, PositiveSplitting.isPolyFn_sig}
 Let $E\in V_d$ with $\sigma_0(E)=0$, let $K>d$ and $\omega=e^{2i\pi/K}$. Then $\sum_{j=0}^{K-1}\sigma_{\mu\omega^j}(E)=0$ for every $\mu\in\C$.
 \end{lemma}
 
@@ -215,7 +281,7 @@ Let $E\in V_d$ with $\sigma_0(E)=0$, let $K>d$ and $\omega=e^{2i\pi/K}$. Then $\
 By Lemma~\ref{lem:subst}(ii), the sum is $\sum_{q=0}^{d}\mu^qE_q\sum_{j=0}^{K-1}\omega^{jq}$. The inner sum vanishes for $1\le q\le d<K$, and $E_0=\sigma_0(E)=0$. This is \decl{PositiveSplitting.IsPolyFn.sum_roots} in the formalization.
 \end{proof}
 
-\begin{lemma}\label{lem:F3}\lean{PositiveSplitting.eventually_inS_sigList, PositiveSplitting.sig_stair, PositiveSplitting.err_sig}
+\begin{lemma}\label{lem:F3}\lean{PositiveSplitting.eventually_inS_sigList, PositiveSplitting.sig_stair, PositiveSplitting.err_sig, PositiveSplitting.HasOrder.sig}
 Let $P$ be a splitting product. There is $\eta>0$ such that, for every $\mu\in\C$ with $\lvert\mu\rvert<\eta$, $\sigma_\mu(P)$ is a relaxed product. If moreover $P$ has order $m$ and time $c$, then so has $\sigma_\mu(P)$, with error $\sigma_\mu(\Delta(P))$.
 \end{lemma}
 
@@ -254,15 +320,15 @@ For $b_0,\dots,b_p\in S$ and $n\ge1$, the product $\bigl(e^{b_0X_0/n}\cdots e^{b
 The induction step turns Lemma~\ref{lem:cone} into a decomposition with coefficients that tend to $0$, by the following lemma on convex cones.
 
 \begin{lemma}\label{lem:decomp}\lean{PositiveSplitting.cone_decomp}
-Let $U$ be a finite dimensional real vector space, $G\subseteq U$, $\cC$ the set of finite combinations of elements of $G$ with nonnegative coefficients and $W$ the span of $G$. If $-g\in\cl\cC$ for every $g\in G$, then there are $g_1,\dots,g_k\in G$ and continuous functions $\kappa_1,\dots,\kappa_k\colon W\to[0,\infty)$ with $\kappa_i(0)=0$ such that $w=\sum_{i=1}^{k}\kappa_i(w)g_i$ for every $w\in W$. In particular $\cC=W$.
+Let $U$ be a finite dimensional real vector space, $\cC\subseteq U$ a convex cone, that is, a set containing $0$ and stable under sums and under multiplication by nonnegative reals, and $W$ the span of $\cC$. If $-g\in\cl\cC$ for every $g\in\cC$, then there are $g_1,\dots,g_k\in\cC$ and continuous functions $\kappa_1,\dots,\kappa_k\colon W\to[0,\infty)$ with $\kappa_i(0)=0$ such that $w=\sum_{i=1}^{k}\kappa_i(w)g_i$ for every $w\in W$.
 \end{lemma}
 
 \begin{proof}
-The closure of $\cC$ is a convex cone containing $-G$, so it contains $-\cC$. Since $G$ spans $W$, $\cC$ contains a basis $b_1,\dots,b_r$ of $W$; let $\chi_1,\dots,\chi_r$ be the coordinate forms of this basis, continuous on $W$. The point $-(b_1+\cdots+b_r)$ lies in $\cl\cC\subseteq W$, and the set of $w\in W$ with $\chi_i(w)<-1/2$ for all $i$ is a neighbourhood of it in $W$, so it contains some $v\in\cC$: $v=-\sum_i\gamma_ib_i$ with every $\gamma_i>1/2$. For $w\in W$ put $\psi(w)=2\sum_i\lvert\chi_i(w)\rvert$. Then
+Since $\cC$ spans $W$, it contains a basis $b_1,\dots,b_r$ of $W$; let $\chi_1,\dots,\chi_r$ be the coordinate forms of this basis, continuous on $W$. The point $-(b_1+\cdots+b_r)$ lies in $\cl\cC\subseteq W$, and the set of $w\in W$ with $\chi_i(w)<-1/2$ for all $i$ is a neighbourhood of it in $W$, so it contains some $v\in\cC$: $v=-\sum_i\gamma_ib_i$ with every $\gamma_i>1/2$. For $w\in W$ put $\psi(w)=2\sum_i\lvert\chi_i(w)\rvert$. Then
 \[
 w=\psi(w)\,v+\sum_{i=1}^{r}\bigl(\chi_i(w)+\psi(w)\gamma_i\bigr)b_i ,
 \]
-and every coefficient is continuous, zero at $w=0$ and nonnegative, since $\chi_i(w)+\psi(w)\gamma_i\ge\chi_i(w)+\lvert\chi_i(w)\rvert$. Writing $v$ and each $b_i$ as a combination of elements of $G$ with nonnegative coefficients gives the $g_i$ and the $\kappa_i$. This is \decl{PositiveSplitting.cone_decomp} in the formalization.
+and every coefficient is continuous, zero at $w=0$ and nonnegative, since $\chi_i(w)+\psi(w)\gamma_i\ge\chi_i(w)+\lvert\chi_i(w)\rvert$. The $g_i$ are $v,b_1,\dots,b_r$. In particular every $w\in W$ lies in $\cC$, so $\cC=W$. This is \decl{PositiveSplitting.cone_decomp} in the formalization.
 \end{proof}
 
 With Lemmas~\ref{lem:cone} and~\ref{lem:decomp}, the induction step reads as follows; with Lemma~\ref{lem:A1} it proves Proposition~\ref{prop:A}.
@@ -272,7 +338,7 @@ Let $m\ge1$. Then $A(m)$ implies $A(m+1)$.
 \end{lemma}
 
 \begin{proof}
-Let $G$ be the set of errors $\Delta(Q)$ of the splitting products $Q$ of order $m$ and real time $c>0$, so that $\cC_m$ is the set of nonnegative combinations of $G$, and let $W$ be its span. By Lemmas~\ref{lem:cone} and~\ref{lem:decomp}, there are splitting products $Q_1,\dots,Q_k$ of order $m$ and real times $c_1,\dots,c_k>0$, and continuous $\kappa_i\colon W\to[0,\infty)$ with $\kappa_i(0)=0$, such that $w=\sum_i\kappa_i(w)\,\Delta(Q_i)$ for every $w\in W$.
+Let $W$ be the span of $\cC_m$. By Lemma~\ref{lem:cone}, Lemma~\ref{lem:decomp} applies to $\cC_m$ and gives $g_1,\dots,g_k\in\cC_m$ and continuous functions $\kappa_i$. Each $g_i$ is a combination with nonnegative coefficients of errors of splitting products of order $m$ and real time $c>0$; expanding them, and multiplying the $\kappa_i$ by these coefficients, gives splitting products $Q_1,\dots,Q_k$ of order $m$ and real times $c_1,\dots,c_k>0$, and continuous $\kappa_i\colon W\to[0,\infty)$ with $\kappa_i(0)=0$, such that $w=\sum_i\kappa_i(w)\,\Delta(Q_i)$ for every $w\in W$.
 
 Let $R$ be a relaxed product of order $m+1$ and time $c>0$. It has order $m$, so by $A(m)$ there are splitting products $P_n$ of order $m$ and time $c$ with $P_n\to R$. Then $\Delta(P_n)\to \Delta(R)=0$, and $w_n=-\Delta(P_n)$ lies in $W$. Put $\lambda_{n,i}=\kappa_i(w_n)^{1/(m+1)}\ge0$, which tends to $0$, and
 \[
@@ -300,7 +366,7 @@ Let $\mathbb E$ be a complex Banach space. The statements below take the flows a
 Let $f\colon\mathbb E\to\mathbb E$ and $x_0\in\mathbb E$. A map $\varphi\colon\C\times\mathbb E\to\mathbb E$ is a \emph{local flow of $f$ near $x_0$} if, for every $(t,x)$ in some neighbourhood of $(0,x_0)$, $\varphi$ is continuous at $(t,x)$, $\varphi(0,x)=x$, and $t\mapsto\varphi(t,x)$ has the complex derivative $f(\varphi(t,x))$ at~$t$.
 \end{definition}
 
-A local flow is continuous in $(t,x)$ and holomorphic in $t$; nothing is assumed of its dependence on $x$ beyond continuity. By the next proposition, a field analytic at $x_0$ has a local flow near $x_0$, and only one near $(0,x_0)$: the hypotheses of the estimates below can be met, and the estimates concern the flow of each field, not a choice among several.
+A local flow is continuous in $(t,x)$ and holomorphic in $t$; nothing is assumed of its dependence on $x$ beyond continuity. By the next proposition, a field analytic at $x_0$ has a local flow near $x_0$, and only one near $(0,x_0)$: the hypotheses of the estimates below can be met, and the estimates concern the flow of each field.
 
 \begin{proposition}\label{prop:flow}\lean{PositiveSplitting.exists_isLocalFlow, PositiveSplitting.IsLocalFlow.unique, PositiveSplitting.exists_isLocalFlow_aux, PositiveSplitting.IsLocalFlow.unique_of_analyticAt}
 Let $\mathbb E$ be a complex Banach space and $f\colon\mathbb E\to\mathbb E$ analytic at $x_0$. Then $f$ has a local flow near $x_0$, and two local flows of $f$ near $x_0$ agree on a neighbourhood of $(0,x_0)$.
@@ -369,27 +435,484 @@ By induction, each $(L_{j_1}^mh)(\Gamma'(T))$ is $\Theta_T(H')L_{j_1}^mh(x_0)+O(
 Let the $a_{i,j}$ satisfy~\eqref{eq:main}, for instance those of Theorem~\ref{thm:main}, and recall $Y=X_0+\cdots+X_p$. Let $\iota$ be the linear map of the free algebra that reverses each word: it reverses products, fixes each $e^{aX_j}$ and $e^{Y}$ cut after degree $N$, and preserves the span of the words of length greater than $N$. Applying $\iota$ to~\eqref{eq:main} shows that the product $H$ of Lemma~\ref{lem:composite} for the pairs $(0,a_{1,0}),(1,a_{1,1}),\dots,(p,a_{s,p})$ differs from $e^{Y}$ by an element of that span. Let $h$ be the identity map of $\mathbb E$. By Lemma~\ref{lem:composite}, the composite of the theorem is $\Theta_T(e^Y)h(x_0)+O(\lvert T\rvert^{N+1})$. By Lemma~\ref{lem:oneflow} for $g=f_0+\cdots+f_p$, the flow $\Psi$, $y=x_0$ and $n=N+1$, $\Psi(T,x_0)=\sum_{m\le N}\frac{T^m}{m!}(L_0+\cdots+L_p)^mh(x_0)+O(\lvert T\rvert^{N+1})$, which is $\Theta_T(e^Y)h(x_0)+O(\lvert T\rvert^{N+1})$. The difference of the two is $O(\lvert T\rvert^{N+1})$. This is \decl{PositiveSplitting.flow_sector_of_mem} in the formalization.
 \end{proof}
 
-\section{Further remarks}\label{sec:remarks}
+\section{Lower bounds on the number of stages}\label{sec:lower}
 
-\subsection{Where the complex coefficients enter}
-The only step that uses complex numbers is the sum over the roots of unity of order $K=m+2\ge3$ in the proof of Lemma~\ref{lem:cone}. If $S$ is replaced by the positive half line, Lemma~\ref{lem:F3} still holds for small real $\mu$ of both signs, but the only real roots of unity are $\pm1$, and the sum of $\sigma_t(E)$ and $\sigma_{-t}(E)$ keeps the terms $t^qE_q$ with $q$ even. With real nonnegative coefficients the order of a splitting method is at most~$2$ (Section~\ref{sec:intro}).
+This section proves the lower bounds in terms of the slope of the sector, from which parts~(i) and~(ii) of Theorem~\ref{thm:stages} follow at the end of Section~\ref{sec:upperN}. For $\varepsilon>0$ let
+\[
+\Sigma_\varepsilon=\{z\in\C:\ \Re z>0,\ \lvert\Im z\rvert\le\varepsilon\Re z\},
+\]
+the set of the nonzero $z$ with $\lvert\arg z\rvert\le\arctan\varepsilon$ (Lemma~\ref{lem:arg}).
 
-\subsection{Number of stages}
-The proof gives existence and no bound on the number $s$ of blocks: Lemma~\ref{lem:cone} is proved by contradiction, and the approximations of Lemmas~\ref{lem:A1} and~\ref{lem:step} are limits.
+\begin{theorem}\label{thm:lower}\lean{PositiveSplitting.stages_lower, PositiveSplitting.stages_lower_two, PositiveSplitting.stages_liminf_two, PositiveSplitting.Stages.lower_core, PositiveSplitting.Stages.lower_two_core}
+Let $p\ge1$ and $N\ge3$ be integers, $\varepsilon>0$, and let $a_{i,j}\in\Sigma_\varepsilon$, for $1\le i\le s$ and $0\le j\le p$, satisfy~\eqref{eq:main}. Put $K=\varepsilon+\sqrt{1+\varepsilon^2}$. Then
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $s\ge\sqrt{1+\varepsilon^2}/(2\varepsilon)$;
+\item $s\ge\dfrac12+\lowerkappa\,\dfrac{1-\Ca\,K\varepsilon-\Cb\,\varepsilon^2}{K\varepsilon}$.
+\end{enumerate}
+Moreover, for every $\delta>0$ there is $\varepsilon_*>0$ such that, for every $\varepsilon\in(0,\varepsilon_*)$, every family as above has $s\ge(\lowerkappa-\delta)/\varepsilon$.
+\end{theorem}
+
+With $\varepsilon=\tan\theta$, $\sqrt{1+\varepsilon^2}/\varepsilon=1/\sin\theta$ and $K=(1+\sin\theta)/\cos\theta$. Bound~(i) uses the real part of one condition of order~$3$; bound~(ii) uses two more conditions and a constrained Rayleigh quotient (Lemma~\ref{lem:rayleigh}) and is the better one below about $2.505^\circ$, where the two bounds cross (Section~\ref{sec:intro}).
+
+\subsection{The conditions of order 3 along the path of partial sums}
+Only the coefficients of $X_0$ and $X_1$ enter. Sheng writes the conditions of order~$3$ in the partial sums of the coefficients \cite[equations~(3.10) and~(3.11)]{She89}; the path below is the curve of these partial sums. Write $c_{2i-1}=a_{i,0}$ and $c_{2i}=a_{i,1}$ for $1\le i\le s$, $M=2s$, and $\sigma_l=1$ for odd $l$, $\sigma_l=-1$ for even $l$. The \emph{path of partial sums} has the nodes
+\[
+U_l=\sum_{l'\le l}c_{l'},\qquad D_l=\sum_{l'\le l}\sigma_{l'}c_{l'},\qquad 0\le l\le M, % english-ok: formula
+\]
+and is affine on each segment: on the $l$-th segment, $U=U_{l-1}+tc_l$ and $D=D_{l-1}+t\sigma_lc_l$ for $0\le t\le1$. These are $A+B$ and $A-B$, where $A$ and $B$ are the partial sums of the coefficients of $X_0$ and of $X_1$. For a polynomial $F$ in $U$ and $D$ we write $\int F\,dU=\sum_{l=1}^M\int_0^1F(U(t),D(t))\,c_l\,dt$. In particular
+\begin{equation}\label{eq:segint}
+\int D\,dU=\sum_{l=1}^Mc_l\Bigl(D_{l-1}+\frac{\sigma_lc_l}2\Bigr),\qquad \int D^2\,dU=\sum_{l=1}^Mc_l\Bigl(D_{l-1}^2+\sigma_lc_lD_{l-1}+\frac{c_l^2}3\Bigr).
+\end{equation}
+Both bounds of Theorem~\ref{thm:lower}, and the construction of Section~\ref{sec:upper3}, rest on five conditions that order~$3$ imposes on the path.
+
+\begin{lemma}\label{lem:conds}\lean{PositiveSplitting.Stages.prod_ex, PositiveSplitting.stages_lower, PositiveSplitting.Stages.stages_lower_two_aux, PositiveSplitting.Stages.rep_ghighDeg, PositiveSplitting.Stages.rep_gexpTrunc_sum, PositiveSplitting.Stages.jc_zero_of_order}
+Let $p\ge1$ and $N\ge3$, and let complex numbers $a_{i,j}$ satisfy~\eqref{eq:main}. Then
+\[
+U_M=2,\qquad D_M=0,\qquad \int D\,dU=\int UD\,dU=\int D^2\,dU=0 . % english-ok: formula
+\]
+\end{lemma}
+
+\begin{proof}
+Index the rows and columns of $4\times4$ matrices from $0$ to $3$, let $E_{qr}$ be the matrix units, $\Delta=E_{01}+E_{12}$ and $\Upsilon=E_{23}$. Let $\rho$ be the algebra morphism from the free algebra on $X_0,\dots,X_p$ to the $4\times4$ matrices with $\rho(X_0)=\Delta+\Upsilon$, $\rho(X_1)=-\Delta+\Upsilon$ and $\rho(X_j)=0$ for $j\ge2$. The images of the letters are strictly upper triangular, so $\rho$ vanishes on the words of length at least $4$ and factors through $\cA_N$, since $N\ge3$. Put
+\[
+S(D,U,I,Q)=1+D\Delta+\tfrac{D^2}2E_{02}+U\Upsilon+I\,E_{13}+\tfrac Q2E_{03}.
+\]
+From $\Delta^2=E_{02}$, $\Delta\Upsilon=E_{13}$, $\Delta^2\Upsilon=E_{03}$ and $\Upsilon\Delta=\Upsilon^2=0$, a product of $4\times4$ matrices gives
+\[
+S(D,U,I,Q)\,e^{c(\sigma\Delta+\Upsilon)}=S\Bigl(D+\sigma c,\ U+c,\ I+c\bigl(D+\tfrac{\sigma c}2\bigr),\ Q+c\bigl(D^2+\sigma cD+\tfrac{c^2}3\bigr)\Bigr)
+\]
+for $\sigma=\pm1$. By induction on the segments and~\eqref{eq:segint}, the image of the left side of~\eqref{eq:main} is $S(D_M,U_M,\int D\,dU,\int D^2\,dU)$, while $\rho(e^{X_0+\cdots+X_p})=e^{2\Upsilon}=S(0,2,0,0)$. This gives four of the five conditions.
+
+This is \decl{PositiveSplitting.Stages.prod_ex} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of the fifth condition]
+Let $\rho_\alpha$ be the algebra morphism with $\rho_\alpha(X_j)=\alpha_{0j}E_{01}+\alpha_{1j}E_{12}+\alpha_{2j}E_{23}$ for $j=0,1$ and $\rho_\alpha(X_j)=0$ for $j\ge2$. By the same induction, the entry $(0,3)$ of the image of a product of exponentials is the iterated integral $\int_{t_1<t_2<t_3}d\xi_0(t_1)\,d\xi_1(t_2)\,d\xi_2(t_3)$ along the path, where $\xi_q=\alpha_{q0}A+\alpha_{q1}B$. The choices $(\xi_0,\xi_1,\xi_2)=(U,D,U)$ and $(D,U,U)$ give two such integrals whose sum is $\int_{t_3}\bigl(\int_{t_2<t_3}d(UD)(t_2)\bigr)dU(t_3)=\int UD\,dU$. For $e^{X_0+\cdots+X_p}$ the path is the segment from $(U,D)=(0,0)$ to $(2,0)$, along which $D=0$, so the sum vanishes, and~\eqref{eq:main} gives $\int UD\,dU=0$. This is \decl{PositiveSplitting.Stages.jc_zero_of_order} in the formalization.
+\end{proof}
+
+\subsection{The bound in terms of the sine}
+The real part of $\int D^2\,dU=0$ sets a zigzag of the real part of $D$ against its imaginary part. Step~(b) below is a minimization of the same kind as the one by which Sheng proves that no splitting method of order $3$ has nonnegative coefficients \cite{She89}: its minimizers have equally spaced partial sums, and the bound depends on the number of stages \cite[equation~(3.16)]{She89}; Sheng notes that Powell reached some of these results. Chin bounds an error coefficient of a real method below by the sum of the cubes of its steps \cite[Section~II]{Chin05}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}\textup{(i)}]
+By Lemma~\ref{lem:conds}, $U_M=2$, so $s\ge1$ and $M\ge2$. Write $c_l=x_l(1+i\tau_l)$ with $x_l=\Re c_l>0$ and $\lvert\tau_l\rvert\le\varepsilon$, and parametrize the path by $\rho=\Re U$, which increases from $0$ to $\Re U_M=2$, the $l$-th segment occupying an interval of length $x_l$. On it, with $'=d/d\rho$, $U'=1+i\tau_l$ and $D'=\sigma_l(1+i\tau_l)$. Write $D=D_r+iD_i$, so that $D_r'=\sigma_l$, $D_i'=\sigma_l\tau_l$, $D(0)=0$ and $D(2)=D_M=0$. Since $\Re\bigl((D_r+iD_i)^2(1+i\tau)\bigr)=D_r^2-D_i^2-2\tau D_rD_i$, the real part of $\int D^2\,dU=0$ reads
+\begin{equation}\label{eq:realQ}
+P-R-2\sum_{l=1}^M\tau_lC_l=0,\qquad P=\sum_lP_l,\ R=\sum_lR_l,
+\end{equation}
+where $P_l$, $R_l$ and $C_l$ are the integrals of $D_r^2$, $D_i^2$ and $D_rD_i$ over the $l$-th segment.
+
+(a) \emph{The cross term.} $K^2=1+2\varepsilon K$. On each segment, $\int(D_r\pm KD_i)^2\ge0$ gives $2K\lvert C_l\rvert\le P_l+K^2R_l$. By~\eqref{eq:realQ}, $P\le R+2\varepsilon\sum_l\lvert C_l\rvert\le R+\frac\varepsilon K(P+K^2R)$, that is $P(K-\varepsilon)\le RK(1+\varepsilon K)$, and $K(1+\varepsilon K)=K^2(K-\varepsilon)$ by the identity above, so $P\le K^2R$.
+
+(b) \emph{The zigzag.} On each segment $D_r$ is affine with slope $\pm1$, so $P_l=\int_0^{x_l}(\beta+y)^2dy\ge x_l^3/12$ for some $\beta$, and $P_l=x_l^3/3$ on the first and the last segment, where $D_r$ starts or ends at $0$. Let $\lambda=2/(M-1)$. The inequality $t^3\ge3\lambda^2t-2\lambda^3$ for $t\ge0$, which is $(t-\lambda)^2(t+2\lambda)\ge0$, at $t=x_l$ and at $t=2x_l$ gives $x_l^3/12\ge\lambda^2x_l/4-\lambda^3/6$ and $x_l^3/3\ge\lambda^2x_l/4-\lambda^3/12$. Summing, with $\sum_lx_l=2$,
+\[
+P\ge\frac{\lambda^2}2-\frac{\lambda^3}{6}-\frac{(M-2)\lambda^3}6=\frac{\lambda^2}6=\frac{2}{3(M-1)^2}.
+\]
+
+(c) \emph{The excursion.} $D_i(0)=D_i(2)=0$ and $\lvert D_i'\rvert\le\varepsilon$ give $\lvert D_i(\rho)\rvert\le\varepsilon\min(\rho,2-\rho)$, so $R\le\varepsilon^2\int_0^2\min(\rho,2-\rho)^2d\rho=\frac23\varepsilon^2$.
+
+Together, $2/(3(M-1)^2)\le P\le K^2R\le\frac23K^2\varepsilon^2$, so $M-1\ge1/(K\varepsilon)=\sqrt{1+\varepsilon^2}/\varepsilon-1$, and $2s=M\ge\sqrt{1+\varepsilon^2}/\varepsilon$. This is \decl{PositiveSplitting.Stages.lower_core} in the formalization.
+\end{proof}
+
+Only $U_M=2$, $D_M=0$ and the real part of one condition were used. Step~(b) is sharp for equal interior steps and half steps at both ends; steps~(a) and~(c) lose. Bound~(ii) improves step~(c) with the imaginary parts of $\int D\,dU=0$ and $\int UD\,dU=0$, which, to leading order in $\varepsilon$, say that $D_i$ has zero mean and zero first moment on $[0,2]$.
+
+\subsection{A constrained Rayleigh quotient}
+The proof of~(ii) needs a lower bound of $\int h'^2/\int h^2$ on $[0,2]$ under two moment conditions. It rests on the classical bound of Picone type on one interval, which the proof of Lemma~\ref{lem:rayleigh} applies on three intervals.
+
+\begin{lemma}\label{lem:picone}\lean{PositiveSplitting.Stages.picone_interval}
+Let $a<b$ and $y>0$ be real numbers with $y(b-a)<\pi$, and let $g$ be continuous on $[a,b]$, with a right derivative $g'(x)$ at every $x\in(a,b)$ such that $g'$ and $g'^2$ are integrable, and with $g(a)=g(b)=0$. Then $y^2\int_a^bg^2\le\int_a^bg'^2$.
+\end{lemma}
+
+\begin{proof}
+Let $m=(a+b)/2$ and $w(x)=-y\tan\bigl(y(x-m)\bigr)$, which is smooth on $[a,b]$ since $\lvert y(x-m)\rvert<\pi/2$ there, and satisfies $w'+w^2=-y^2$. At every $x\in(a,b)$, the right derivative of $wg^2$ is $w'g^2+2wgg'$, so
+\[
+g'^2-y^2g^2=(g'-wg)^2+(wg^2)' .
+\]
+Integrating, with the fundamental theorem of calculus for continuous functions with an integrable right derivative, and since $wg^2$ vanishes at $a$ and at $b$, $\int_a^b(g'^2-y^2g^2)=\int_a^b(g'-wg)^2\ge0$. This is \decl{PositiveSplitting.Stages.picone_interval} in the formalization.
+\end{proof}
+
+This is the classical proof of Wirtinger's inequality by a Riccati substitution \cite[Section~7.7, Theorems~257 and~258]{HLP52}; see also Swanson \cite{Swa78}.
+
+Let $y_R=4.493392$. It lies between $\pi$ and $3\pi/2$, just below the least positive root $y_1=4.4934094\ldots$ of $\tan y=y$ in that interval, and the proof uses the following signs:
+\begin{equation}\label{eq:signs}
+\begin{gathered}
+\cos y_R<0,\qquad \sin y_R<0,\qquad S=\sin y_R-y_R\cos y_R>0,\\ % english-ok: formula
+A=\cos\frac{y_R}3-\cos y_R>0,\qquad B=\sin\frac{y_R}3-\frac{\sin y_R}3>0 .
+\end{gathered}
+\end{equation}
+All but $S>0$ follow from $\pi<y_R<3\pi/2$. Since $\cos y_R<0$, $S>0$ is $\tan y_R<y_R$, that is $\cos\delta<y_R\sin\delta$ for $\delta=3\pi/2-y_R\in[0.218996,0.2189975]$; the Taylor bound $\sin x\ge x-x^3/6-x^5/100$ for $0\le x\le1$ at $\delta$ and at $\delta/2$, with $\cos\delta=1-2\sin^2(\delta/2)$, gives it. Numerically $S=7.657\cdot10^{-5}$, $A=0.2902$ and $B=1.3227$. The bound of Lemma~\ref{lem:l2f} below, and through it Theorem~\ref{thm:lower}\textup{(ii)}, rests on the following lemma.
+
+\begin{lemma}\label{lem:rayleigh}\lean{PositiveSplitting.Stages.rayleigh, PositiveSplitting.Stages.rayleigh_gen, PositiveSplitting.Stages.S_pos, PositiveSplitting.Stages.ibp_right}
+Let $h$ be continuous on $[0,2]$, with a right derivative $h'(x)$ at every $x\in(0,2)$ such that $h'$ and $h'^2$ are integrable, and with $h(0)=h(2)=0$ and $\int_0^2h(x)\,dx=\int_0^2x\,h(x)\,dx=0$. Then $y_R^2\int_0^2h^2\le\int_0^2h'^2$.
+\end{lemma}
+
+\begin{proof}
+Write $y=y_R$ and $\xi=x-1$, and let $\mathcal Q(u)=\int_0^2u'^2-y^2\int_0^2u^2$, with polar form $\mathcal Q(u,v)$. The two functions
+\[
+\varphi_0=\cos(y\xi)-\cos y,\qquad\varphi_1=\sin(y\xi)-\xi\sin y
+\]
+vanish at $x=0$ and $x=2$ and satisfy $-\varphi_0''-y^2\varphi_0=y^2\cos y$ and $-\varphi_1''-y^2\varphi_1=y^2\sin y\,\xi$. For every $u$ with the regularity of the lemma and $u(0)=u(2)=0$, one integration by parts, with the right derivative of $u$, gives
+\[
+\mathcal Q(u,\varphi_0)=y^2\cos y\int_0^2u,\qquad \mathcal Q(u,\varphi_1)=y^2\sin y\int_0^2\xi\,u .
+\]
+Hence $\mathcal Q(h,\varphi_0)=\mathcal Q(h,\varphi_1)=0$, and $\mathcal Q(\varphi_0,\varphi_1)=y^2\cos y\int\varphi_1=0$, $\varphi_1$ being odd in $\xi$. The closed forms $\int_0^2\varphi_0=2S/y$ and $\int_0^2\xi\varphi_1=2S/y^2-\frac23\sin y$ and the signs~\eqref{eq:signs} give
+\[
+\mathcal Q(\varphi_0)=2y\cos y\,S<0,\qquad \mathcal Q(\varphi_1)=y^2\sin y\Bigl(\frac{2S}{y^2}-\frac23\sin y\Bigr)<0 .
+\]
+Now $\varphi_0(2/3)=\varphi_0(4/3)=A$ and $\varphi_1(4/3)=-\varphi_1(2/3)=B$, so with $t_0=-\bigl(h(2/3)+h(4/3)\bigr)/(2A)$ and $t_1=\bigl(h(2/3)-h(4/3)\bigr)/(2B)$ the function $g=h+t_0\varphi_0+t_1\varphi_1$ vanishes at $0$, $2/3$, $4/3$ and $2$. Since $y\cdot\frac23<\pi$, Lemma~\ref{lem:picone} on $[0,\frac23]$, $[\frac23,\frac43]$ and $[\frac43,2]$ gives $\mathcal Q(g)\ge0$, and
+\[
+0\le\mathcal Q(g)=\mathcal Q(h)+t_0^2\mathcal Q(\varphi_0)+t_1^2\mathcal Q(\varphi_1)\le\mathcal Q(h).
+\]
+This is \decl{PositiveSplitting.Stages.rayleigh} in the formalization.
+\end{proof}
+
+The constant is nearly optimal: at $y=y_1$, $S=0$, so $\varphi_0$ satisfies the hypotheses of the lemma and $\mathcal Q(\varphi_0)=2y_1\cos y_1\,S=0$, that is $\int\varphi_0'^2=y_1^2\int\varphi_0^2$. The equation $\tan y=y$ also gives the antisymmetric buckling mode of a column with fixed ends \cite[Section~2.2, equation~(2-15)]{TG61}. Hawkins and Parnovski bound the number of negative directions of a quadratic form of the same kind with explicit eigenfunctions \cite[Lemma~5.1]{HP04}.
+
+\subsection{The bound with the moment conditions}
+Write $\lVert\cdot\rVert$ for the norm of $L^2(0,2)$ and $\psi_0=1-\xi^2$, $\psi_1=\xi(1-\xi^2)$ with $\xi=x-1$. Both vanish at $0$ and $2$, $\int\psi_0=\int x\psi_0=\frac43$, $\int\psi_1=0$, $\int x\psi_1=\frac4{15}$, and $\lVert\psi_0\rVert^2=\frac{16}{15}$, $\lVert\psi_1\rVert^2=\frac{16}{105}$, $\lVert\psi_0'\rVert^2=\frac83$, $\lVert\psi_1'\rVert^2=\frac85$. The proof of Theorem~\ref{thm:lower}\textup{(ii)} applies the next lemma to the imaginary part of $D$.
+
+\begin{lemma}\label{lem:l2f}\lean{PositiveSplitting.Stages.l2_function_bound}
+Let $T\ge0$, let $f$ be a continuous real function with a right derivative $f'(x)$ at every $x\in(0,2)$, $f'$ measurable with $\lvert f'\rvert\le T$, and $f(0)=f(2)=0$. Put $\varepsilon_0=\int_0^2f$, $\varepsilon_1=\int_0^2xf$, $\alpha=\frac34\varepsilon_0$ and $\beta=\frac{15}4(\varepsilon_1-\varepsilon_0)$. Then
+\[
+\lVert f\rVert\le\frac{\sqrt2\,T+\lvert\alpha\rvert\sqrt{8/3}+\lvert\beta\rvert\sqrt{8/5}}{y_R}+\lvert\alpha\rvert\sqrt{16/15}+\lvert\beta\rvert\sqrt{16/105}.
+\]
+\end{lemma}
+
+\begin{proof}
+The function $h=f-\alpha\psi_0-\beta\psi_1$ vanishes at $0$ and $2$, and $\int h=\varepsilon_0-\frac43\alpha=0$ and $\int xh=\varepsilon_1-\frac43\alpha-\frac4{15}\beta=0$. By Lemma~\ref{lem:rayleigh} and the triangle inequality, $\lVert h\rVert\le\lVert h'\rVert/y_R\le(\lVert f'\rVert+\lvert\alpha\rvert\lVert\psi_0'\rVert+\lvert\beta\rvert\lVert\psi_1'\rVert)/y_R$, with $\lVert f'\rVert\le\sqrt2\,T$, and $\lVert f\rVert\le\lVert h\rVert+\lvert\alpha\rvert\lVert\psi_0\rVert+\lvert\beta\rvert\lVert\psi_1\rVert$. This is \decl{PositiveSplitting.Stages.l2_function_bound} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}\textup{(ii)}]
+Keep the notation of the proof of~(i), with $a=\sqrt P$ and $b=\sqrt R$, so that $a\le Kb$ by step~(a) and $a\ge\sqrt{2/3}/(M-1)$ by step~(b). Let $f=D_i$, as a function of $\rho\in[0,2]$: it is continuous, affine on each segment with slope $\sigma_l\tau_l$, so it has a right derivative bounded by $\varepsilon$, and $f(0)=f(2)=0$.
+
+\emph{The moment conditions.} The imaginary part of $(D_r+if)(1+i\tau)$ is $f+\tau D_r$, so $\Im\int D\,dU=0$ gives $\varepsilon_0=\int_0^2f=-\int_0^2\tau D_r$, and $\lvert\varepsilon_0\rvert\le\varepsilon\int_0^2\lvert D_r\rvert\le\sqrt2\,\varepsilon a$. With $V=\Im U$, which vanishes at $\rho=0$ and has slope $\tau_l$, so that $\lvert V\rvert\le\varepsilon\rho$, the imaginary part of $(\rho+iV)(D_r+if)(1+i\tau)$ is $\rho f+VD_r+\tau(\rho D_r-Vf)$, so $\Im\int UD\,dU=0$ gives $\varepsilon_1=\int_0^2\rho f=-\int_0^2(VD_r+\tau\rho D_r-\tau Vf)$ and, with $\int_0^2\rho^2=\frac83$,
+\[
+\lvert\varepsilon_1\rvert\le2\varepsilon\int_0^2\rho\lvert D_r\rvert+\varepsilon^2\int_0^2\rho\lvert f\rvert\le\sqrt{8/3}\,\varepsilon(2a+\varepsilon b).
+\]
+
+\emph{The bound on $b$.} Lemma~\ref{lem:l2f} with $T=\varepsilon$, $\lvert\alpha\rvert\le\frac34\sqrt2\,\varepsilon a$ and $\lvert\beta\rvert\le\frac{15}4(\lvert\varepsilon_0\rvert+\lvert\varepsilon_1\rvert)\le\frac{15}4\varepsilon\bigl((\sqrt2+2\sqrt{8/3})a+\sqrt{8/3}\,\varepsilon b\bigr)$ give
+\[
+b\le\frac{\sqrt2}{y_R}\varepsilon+C_a'\varepsilon a+C_b'\varepsilon^2b,\qquad C_a'=\tfrac34\sqrt2\,c_0+\tfrac{15}4\bigl(\sqrt2+2\sqrt{8/3}\bigr)c_1,\quad C_b'=\tfrac{15}4\sqrt{8/3}\,c_1,
+\]
+where $c_0=\sqrt{8/3}/y_R+\sqrt{16/15}$ and $c_1=\sqrt{8/5}/y_R+\sqrt{16/105}$. Numerically $C_a'=13.27264\ldots<\Ca$ and $C_b'=4.11431\ldots<\Cb$. With $a\le Kb$, $b\,(1-\Ca K\varepsilon-\Cb\varepsilon^2)\le\sqrt2\,\varepsilon/y_R$.
+
+\emph{Conclusion.} If $1-\Ca K\varepsilon-\Cb\varepsilon^2\le0$, the right side of~(ii) is at most $\frac12$, and $s\ge1$. Otherwise
+\[
+\frac{\sqrt{2/3}}{M-1}\le a\le Kb\le\frac{\sqrt2\,K\varepsilon}{y_R\,(1-\Ca K\varepsilon-\Cb\varepsilon^2)}, % english-ok: formula
+\]
+so $2s-1\ge\frac{y_R}{\sqrt3}\,\frac{1-\Ca K\varepsilon-\Cb\varepsilon^2}{K\varepsilon}$, which is~(ii) since $y_R/(2\sqrt3)\ge\lowerkappa$, and this is \decl{PositiveSplitting.Stages.lower_two_core} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of the last statement of Theorem~\ref{thm:lower}]
+Take $\varepsilon_*=\min(1,\delta/100)$; if $\delta\ge\lowerkappa$ there is nothing to prove, so let $\delta<\lowerkappa$ and $\varepsilon<\varepsilon_*$. Then $K\le1+2\varepsilon$ and $1-\Ca K\varepsilon-\Cb\varepsilon^2\ge1-(3\Ca+\Cb)\varepsilon\ge1-44\,\varepsilon>0$, so~(ii) gives $s\ge\lowerkappa(1-44\,\varepsilon)(1-2\varepsilon)/\varepsilon\ge(\lowerkappa-60\,\varepsilon)/\varepsilon\ge(\lowerkappa-\delta)/\varepsilon$. This is \decl{PositiveSplitting.stages_liminf_two} in the formalization.
+\end{proof}
+
+The constant $\lowerkappa$ is $y_R/(2\sqrt3)$ rounded down. The two moment conditions improve the constant $\frac12$ of~(i) by the factor $y_R/\sqrt3=2.59$: without them the excursion $D_i$ could be a tent of height $\varepsilon$, with them it must change sign twice.
+
+\section{An explicit family at order 3}\label{sec:upper3}
+
+This section proves the upper bounds at order~$3$ in terms of the slope, from which part~(iv) of Theorem~\ref{thm:stages} follows. Here $p=1$, $N=3$, and~\eqref{eq:main} is~\eqref{eq:two} in $\cA_3$.
+
+\begin{theorem}\label{thm:upper3}\lean{PositiveSplitting.stages_upper, PositiveSplitting.stages_upper_eps, PositiveSplitting.stages_upper_lim, PositiveSplitting.Stages.stages_upper_aux, PositiveSplitting.Stages.stages_upper_gen, PositiveSplitting.Stages.stages_upper_lim_aux, PositiveSplitting.Stages.stages_upper_lim_main}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every integer $n\ge3$ there are $a_1,b_1,\dots,a_s,b_s\in\Sigma_{\varepsilon_n}$, with $s=82\,n$ and $\varepsilon_n=\upperU/(82\,n)$, that satisfy~\eqref{eq:two} in $\cA_3$.
+\item For every $\varepsilon>0$ there are $s\le\upperU/\varepsilon+246$ and $a_1,b_1,\dots,a_s,b_s\in\Sigma_\varepsilon$ that satisfy~\eqref{eq:two} in $\cA_3$.
+\item For every $\delta>0$ there is $\varepsilon_*>0$ such that for every $\varepsilon$ with $0<\varepsilon<\varepsilon_*$ there are $s\le(\upperkappa+\delta)/\varepsilon$ and $a_1,b_1,\dots,a_s,b_s\in\Sigma_\varepsilon$ that satisfy~\eqref{eq:two} in $\cA_3$.
+\end{enumerate}
+\end{theorem}
+
+Part~(ii) follows from~(i): let $n=\max\bigl(3,\lceil\upperU/(82\,\varepsilon)\rceil\bigr)$; then $\varepsilon_n\le\varepsilon$, so $\Sigma_{\varepsilon_n}\subseteq\Sigma_\varepsilon$, and $82\,n\le\max(246,\upperU/\varepsilon+82)$. Part~(iii) is the same construction for large $n$, with a smaller radius (Lemmas~\ref{lem:root} and~\ref{lem:slopes}). Part~(i) solves the conditions of Lemma~\ref{lem:conds} within an explicit family by a contraction, in three steps: the five conditions imply order~$3$ (Lemma~\ref{lem:order3}), they reduce to two polynomial equations in two unknowns for the family (Lemma~\ref{lem:family}), and these have a root near an explicit point (Lemma~\ref{lem:root}); Lemma~\ref{lem:slopes} then bounds the arguments.
+
+\subsection{Sufficient conditions of order 3}
+The first step is the converse of Lemma~\ref{lem:conds} at $p=1$ and $N=3$.
+
+\begin{lemma}\label{lem:order3}\lean{PositiveSplitting.Stages.order3_of_conds}
+Let $a_1,b_1,\dots,a_s,b_s$ be complex numbers whose path of partial sums satisfies $U_M=2$, $D_M=0$ and $\int D\,dU=\int UD\,dU=\int D^2\,dU=0$. Then they satisfy~\eqref{eq:two} in $\cA_3$.
+\end{lemma}
+
+\begin{proof}
+For a word $u_1\cdots u_r$ in two letters $u$ and $d$, let $I(u_1\cdots u_r)=\int_{t_1<\cdots<t_r}d\xi_{u_1}(t_1)\cdots d\xi_{u_r}(t_r)$ along the path, with $\xi_u=U$ and $\xi_d=D$. The coefficient of a word in $X_0,X_1$ of length $r\le3$ in the left side of~\eqref{eq:two} is the iterated integral along the path of the partial sums $A$, $B$ of the coefficients of $X_0$ and of $X_1$, by induction on the factors, as in the proof of Lemma~\ref{lem:conds}; since $A=(U+D)/2$ and $B=(U-D)/2$, it is a linear combination of the $I(w)$ with $w$ of length $r$. These satisfy the shuffle relations $I(v)I(w)=I(v\sqcup\!\!\sqcup\, w)$, which give, with $J=\int UD\,dU$,
+\[
+\begin{gathered}
+I(du)=\textstyle\int D\,dU,\quad I(ud)=UD-\int D\,dU,\quad I(uu)=\tfrac{U^2}2,\quad I(dd)=\tfrac{D^2}2,\quad I(ddu)=\tfrac12\textstyle\int D^2\,dU,\\ % english-ok: formula
+I(duu)=U\textstyle\int D\,dU-J,\quad I(udu)=2J-U\textstyle\int D\,dU,\\ % english-ok: formula
+I(uud)=\tfrac{U^2D}2-J,\quad I(dud)=D\textstyle\int D\,dU-\textstyle\int D^2\,dU,\\ % english-ok: formula
+I(udd)=\tfrac{UD^2}2-D\textstyle\int D\,dU+\tfrac12\textstyle\int D^2\,dU,\quad I(uuu)=\tfrac{U^3}6,\quad I(ddd)=\tfrac{D^3}6,
+\end{gathered}
+\]
+all at the end of the path. Under the five conditions these are the values for the segment from $(U,D)=(0,0)$ to $(2,0)$, which is the path of $e^{X_0+X_1}$. So every word of length at most $3$ has the same coefficient on both sides of~\eqref{eq:two}. This is \decl{PositiveSplitting.Stages.order3_of_conds} in the formalization.
+\end{proof}
+
+\subsection{The family}
+For an integer $n\ge1$ and $y,w\in\C$, let $s=82\,n$ and
+\[
+a_i=\begin{cases}(1+y+w)/2,&i=1,\\ 1+y+w,&2\le i\le12n,\\ 1-y+w,&12n<i\le41n,\\ 1+y-w,&41n<i\le70n+1,\\ 1-y-w,&70n+1<i\le82n,\end{cases}\qquad b_i=a_{s+1-i}. % english-ok: formula
+\]
+Each choice has a purpose. With $y=w=0$ the real parts $\frac12,1,\dots,1$ make the real part of $D$ a zigzag of steps $\pm1$ centred on $0$, the case of equality in step~(b) of the proof of Theorem~\ref{thm:lower}. The imaginary parts follow $y$ times a profile of signs $+,-,+,-$ with switches after $12n$, $41n$ and $70n+1$ cells, so that the imaginary part of $D$ changes sign twice and keeps the two moment conditions of Section~\ref{sec:lower} small; $12/82$ approximates $(2-\sqrt2)/4$, the first switch of the profile described after Conjecture~\ref{conj:kappa}. The term $w$, of opposite signs on the two halves, makes $\int D\,dU=0$ solvable, and the symmetry $b_i=a_{s+1-i}$ makes $D_M=0$ and ties $\int UD\,dU$ to $\int D\,dU$. This symmetry defines the palindromic schemes of Auzinger, Hofstätter, Ketcheson and Koch \cite[Section~2.2]{AHKK17}.
+
+\begin{lemma}\label{lem:family}\lean{PositiveSplitting.Stages.fam_st5, PositiveSplitting.Stages.famI_scaled, PositiveSplitting.Stages.famQ_scaled}
+Let $n\ge1$, $y,w\in\C$, and $\varpi=82\,n-\frac12+\frac{3y-w}2$. The path of partial sums of the family has $U_M=2\varpi$, $D_M=0$ and $\int UD\,dU=\varpi\int D\,dU$. With $e=1/n$, $y=eY$ and $w=eW$, $\int D\,dU=n\,G_2(Y,W,e)$ and $\int D^2\,dU=n\,G_3(Y,W,e)$, where
+\[
+\begin{aligned}
+G_2={}&-4Y+6724W+\bigl(-314Y-82W+\tfrac14\bigr)e+\bigl(14Y^2+164WY-\tfrac32Y-82W^2+\tfrac12W\bigr)e^2\\
+&+\bigl(-\tfrac{23}4Y^2-\tfrac32WY+\tfrac14W^2\bigr)e^3,\\
+G_3={}&\tfrac{41}3+\tfrac{133904}3Y^2-\tfrac{324256}3WY+\tfrac{1102736}3W^2+\bigl(2324Y^2-31312WY-6724W^2-\tfrac1{12}\bigr)e\\
+&+\bigl(2308Y^3-4428WY^2+\tfrac{2005}3Y^2+13452W^2Y+\tfrac{586}3WY+\tfrac34Y\\
+&\qquad-6724W^3+\tfrac{205}3W^2-\tfrac14W\bigr)e^2\\
+&+\bigl(26Y^3-834WY^2+\tfrac{23}4Y^2+150W^2Y+\tfrac32WY+82W^3-\tfrac14W^2\bigr)e^3\\
+&+\bigl(\tfrac{41}4Y^3+\tfrac{23}4WY^2+\tfrac34W^2Y-\tfrac1{12}W^3\bigr)e^4.
+\end{aligned}
+\]
+\end{lemma}
+
+\begin{proof}
+The cells $(a_i,b_i)$ are constant on eight blocks of consecutive indices, with values $(\frac{p_+}2,q_-)$, $(p_+,q_-)$, $(p_+,r_+)$, $(r_-,r_+)$, $(r_+,r_-)$, $(r_+,p_+)$, $(q_-,p_+)$, $(q_-,\frac{p_+}2)$, where $p_+=1+y+w$, $q_-=1-y-w$, $r_+=1+y-w$ and $r_-=1-y+w$, on blocks of $1$, $12n-2$, $1$, $29n$, $29n$, $1$, $12n-2$ and $1$ cells. Over $m$ equal cells $(a,b)$ the five quantities $U$, $D$, $\int D\,dU$, $\int UD\,dU$ and $\int D^2\,dU$ change by polynomials in $m$, $a$, $b$ and their values at the start of the block, which follow from~\eqref{eq:segint} and its analogue for $\int UD\,dU$ by induction on $m$. Composing the eight blocks gives polynomials in $n$, $y$ and $w$, and the substitution $y=Y/n$, $w=W/n$ gives the forms stated. This is \decl{PositiveSplitting.Stages.fam_st5} in the formalization.
+\end{proof}
+
+Dividing every coefficient by $\varpi\ne0$ multiplies $U$ and $D$ by $\varpi^{-1}$, $\int D\,dU$ by $\varpi^{-2}$, and $\int UD\,dU$ and $\int D^2\,dU$ by $\varpi^{-3}$. By Lemmas~\ref{lem:order3} and~\ref{lem:family}, the family divided by $\varpi$ satisfies~\eqref{eq:two} in $\cA_3$ as soon as $G_2(Y,W,1/n)=G_3(Y,W,1/n)=0$.
+
+\subsection{The root}
+At $e=0$, $G_2=0$ gives $W=Y/1681$ and then $G_3=0$ gives $Y^2=-k_0/k_2$ with $k_0/k_2=68921/224769024$: the root $(Y,W)=(iy_0,iy_0/1681)$ with $y_0=\sqrt{k_0/k_2}=0.017510863\ldots$ The contraction is set up around a nearby point with rational coordinates. Let
+\[
+y_h=\frac{115685830946237362200687799201546166961}{6606517887158686584608827419955442912972},
+\]
+within $4\cdot10^{-42}$ of $y_0$, $w_h=y_h/1681$, $X_h=(iy_h,iw_h)$ and
+\[
+r=68359331573/125000000000000=5.46874652584\cdot10^{-4}.
+\]
+The proofs of Theorem~\ref{thm:upper3}\textup{(i)} and~\textup{(iii)} take their root from the following lemma.
+
+\begin{lemma}\label{lem:root}\lean{PositiveSplitting.Stages.exists_root, PositiveSplitting.Stages.exists_root_near, PositiveSplitting.Stages.norm_hc_le_gen, PositiveSplitting.Stages.stages_upper_lim_aux, PositiveSplitting.Stages.const_bound8, PositiveSplitting.Stages.Cert.row0_id, PositiveSplitting.Stages.Cert.lip_bound, PositiveSplitting.Stages.Cert.const_bound, PositiveSplitting.Stages.Cert.det_eq}
+For every real $e$ with $0\le e\le1/3$ there are $Y,W\in\C$ with $\lvert Y-iy_h\rvert\le r$, $\lvert W-iw_h\rvert\le r$ and $G_2(Y,W,e)=G_3(Y,W,e)=0$. If $0\le e\le10^{-8}$, they satisfy $\lvert Y-iy_h\rvert,\lvert W-iw_h\rvert\le r_8=819/(5\cdot10^{13})=1.638\cdot10^{-11}$.
+\end{lemma}
+
+\begin{proof}
+Let $G=(G_2,G_3)$ and let $A$ be the inverse of the Jacobian matrix of $G$ in $(Y,W)$ at $(X_h,0)$, a matrix with entries in $\mathbb Q(i)$ and nonzero determinant. Let $\Phi(X)=X-A\,G(X,e)$. For $X=X_h+\eta$, each coordinate of $\Phi(X)-X_h$ is a polynomial in $\eta=(\eta_1,\eta_2)$ with ten monomials $\eta^\alpha$ of degree at most $3$, whose coefficients are polynomials of degree at most $4$ in $e$ with coefficients in $\mathbb Q(i)$. Bound each modulus by a rational number, and the powers of $e$ by those of $1/3$. Then, on the polydisc $\lvert\eta_1\rvert,\lvert\eta_2\rvert\le r$ and for $0\le e\le1/3$, the constant term of each coordinate has modulus at most $r/2$, and the sums over the monomials $\alpha\ne0$ of $\lvert\alpha\rvert r^{\lvert\alpha\rvert-1}$ times the bound of the coefficient are at most $0.4995102$ and $0.0200065$, both below $\frac12$. Since $\lvert\eta^\alpha-\eta'^\alpha\rvert\le\lvert\alpha\rvert r^{\lvert\alpha\rvert-1}\max_q\lvert\eta_q-\eta'_q\rvert$ on the polydisc, $\Phi$ maps the closed polydisc of radius $r$ around $X_h$ into itself and is a contraction of ratio $\frac12$ for the maximum norm. Its fixed point is a zero of $G$, since $A$ is invertible. Moreover the fixed point $X$ satisfies $\lvert X-X_h\rvert\le\lvert\Phi(X)-\Phi(X_h)\rvert+\lvert\Phi(X_h)-X_h\rvert\le\frac12\lvert X-X_h\rvert+\lvert\Phi(X_h)-X_h\rvert$, so it lies within twice the constant terms of $X_h$; for $0\le e\le10^{-8}$ these are at most $r_8/2$. This is \decl{PositiveSplitting.Stages.exists_root_near} in the formalization.
+\end{proof}
+
+\subsection{The arguments}
+The last step bounds the arguments of the coefficients by slopes $\lvert\Im z\rvert/\Re z$, which add like tangents.
+
+\begin{lemma}\label{lem:slopes}\lean{PositiveSplitting.Stages.sec_one_add, PositiveSplitting.Stages.sec_near_real, PositiveSplitting.Stages.sec_div, PositiveSplitting.Stages.tb_mono, PositiveSplitting.Stages.tb3_le, PositiveSplitting.Stages.coef_sector_gen, PositiveSplitting.Stages.tb_mono_gen, PositiveSplitting.Stages.tb8}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $e\ge0$, $\lvert\Re\zeta\rvert\le r_b$, $\lvert\Im\zeta\rvert\le i_b$ and $er_b<1$, then $1+e\zeta\in\Sigma_{t_1}$ with $t_1=ei_b/(1-er_b)$.
+\item If $R>0$ and $\lvert\xi\rvert\le x<1$, then $R(1+\xi)\in\Sigma_{t_2}$ with $t_2=x/(1-x^2)$.
+\item If $z\in\Sigma_{t_1}$, $c\in\Sigma_{t_2}$, $t_1,t_2\ge0$ and $t_1t_2<1$, then $z/c\in\Sigma_t$ with $t=(t_1+t_2)/(1-t_1t_2)$.
+\item Let $n\ge3$ and $Y,W$ as in Lemma~\ref{lem:root}. Then $\varpi\ne0$, and the coefficients of the family at $y=Y/n$, $w=W/n$, divided by $\varpi$, lie in $\Sigma_{\varepsilon_n}$, $\varepsilon_n=\upperU/(82\,n)$. If $n\ge10^8$ and $\lvert Y-iy_h\rvert,\lvert W-iw_h\rvert\le r_8$, they lie in $\Sigma_{\upperkappa/(82n)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\Re(1+e\zeta)\ge1-er_b>0$ and $\lvert\Im(1+e\zeta)\rvert\le ei_b=t_1(1-er_b)$. (b) The argument of $1+\xi$ is at most $\arcsin x$, and $\tan\arcsin x=x/\sqrt{1-x^2}\le x/(1-x^2)$. (c) The arguments subtract, and $\tan(\alpha+\beta)=(\tan\alpha+\tan\beta)/(1-\tan\alpha\tan\beta)$ for $\alpha,\beta\ge0$ with $\tan\alpha\tan\beta<1$.
+
+(d) Every coefficient of the family is $\lambda(1+\zeta/n)$ with $\lambda\in\{\frac12,1\}$ and $\zeta\in\{\pm(Y+W),\pm(Y-W)\}$, so $\lvert\Re\zeta\rvert\le r_b=2r$ and $\lvert\Im\zeta\rvert\le i_b=y_h+w_h+2r$. Also $\varpi=(82n-\frac12)(1+\xi)$ with $\xi=(3Y-W)/(2n(82n-\frac12))$ and $\lvert\xi\rvert\le x_n=K_U/(2n(82n-\frac12))$, $K_U=3(y_h+r)+w_h+r$. By (a), (b) and~(c), every coefficient divided by $\varpi$ lies in $\Sigma_{T_n}$ with $T_n=(t_1+t_2)/(1-t_1t_2)$, $t_1=(i_b/n)/(1-r_b/n)$ and $t_2=x_n/(1-x_n^2)$; this also shows $\Re\varpi>0$. The numbers $nt_1$, $nx_n$, hence $nt_2$ and $t_1t_2$, decrease as $n$ grows, so $82\,nT_n\le246\,T_3$ for $n\ge3$, and $246\,T_3=1.5361298113\ldots\le\upperU$ in exact rational arithmetic. With $r_8$ in place of $r$, the same numbers give $82\,nT_n\le82\cdot10^8\,T_{10^8}=1.4367449737\ldots\le\upperkappa$ for $n\ge10^8$. This is \decl{PositiveSplitting.Stages.coef_sector_gen} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper3}\textup{(i)}]
+Let $n\ge3$ and take $Y,W$ from Lemma~\ref{lem:root} at $e=1/n$. By Lemma~\ref{lem:family}, the family at $y=Y/n$, $w=W/n$ has $D_M=0$, $\int D\,dU=\int D^2\,dU=0$, $\int UD\,dU=\varpi\int D\,dU=0$ and $U_M=2\varpi$, with $\varpi\ne0$ by Lemma~\ref{lem:slopes}. Divided by $\varpi$, its coefficients satisfy the five conditions of Lemma~\ref{lem:order3}, hence~\eqref{eq:two} in $\cA_3$, and they lie in $\Sigma_{\varepsilon_n}$ by Lemma~\ref{lem:slopes}. This is \decl{PositiveSplitting.Stages.stages_upper_aux} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper3}\textup{(iii)}]
+Let $\varepsilon_*=\min\bigl(\delta/82,1/(82\cdot10^8)\bigr)$, $0<\varepsilon<\varepsilon_*$ and $n=\lceil\upperkappa/(82\,\varepsilon)\rceil$, so that $n\ge10^8$. The proof of~(i), with Lemma~\ref{lem:root} at $e=1/n\le10^{-8}$ and the last statement of Lemma~\ref{lem:slopes}, gives a solution with $s=82\,n$ stages and coefficients in $\Sigma_{\upperkappa/(82n)}\subseteq\Sigma_\varepsilon$, and $s\le\upperkappa/\varepsilon+82\le(\upperkappa+\delta)/\varepsilon$. This is \decl{PositiveSplitting.Stages.stages_upper_lim_main} in the formalization.
+\end{proof}
+
+\section{An upper bound at every order}\label{sec:upperN}
+
+This section proves the upper bound at every order in terms of the slope, from which part~(iii) of Theorem~\ref{thm:stages} follows, and ends with the proof of Theorem~\ref{thm:stages}.
+
+\begin{theorem}\label{thm:upperN}\lean{PositiveSplitting.stages_upper_every, PositiveSplitting.UN.upper_every, PositiveSplitting.UN.sector_coeff, PositiveSplitting.UN.count_le} % english-ok: formula
+Let $p\ge1$ and $N\ge1$ be integers. There is a real number $C$ such that for every $\varepsilon>0$ there are an integer $s\le C(1+1/\varepsilon)$ and complex numbers $a_{i,j}\in\Sigma_\varepsilon$, for $1\le i\le s$ and $0\le j\le p$, that satisfy~\eqref{eq:main}.
+\end{theorem}
+
+Recall $Y=X_0+\cdots+X_p$ and $Z_j=X_j-Y/(p+1)$, so that $\sum_jZ_j=0$, and the substitution $\sigma_\nu$ of Section~\ref{sec:setting}, which fixes $Y$ and sends $Z_j$ to $\nu Z_j$. The proof has four parts. A relaxed product $\prod_re^{\mu_r(Y+\sum_jw_{r,j}Z_j)}$ of order $N$ is built exactly, by products over roots of unity (Lemma~\ref{lem:root1}); its first factor can be taken regular, that is, the products near it cover a neighbourhood in the right directions (Proposition~\ref{prop:R}). Each factor $e^{\mu_r(Y+\sum_jw_{r,j}Z_j)}$ is then realized by a staircase of small cells, built on a product of real blocks equal to $1$ (Lemma~\ref{lem:null}); after the substitution $\sigma_n$ these staircases form a map $G$ that depends polynomially on $1/n$, on the size $\lambda$ of the cells and on the values $w$ (Lemmas~\ref{lem:cell} and~\ref{lem:G}). The implicit function theorem at $1/n=\lambda=0$ solves the order conditions for all small $1/n$ and $\lambda$ (Lemma~\ref{lem:family2}). The coefficients are then real positive numbers times $1+O(1/n)$, so they lie in $\Sigma_\varepsilon$ once $n$ is of the order of $1/\varepsilon$. The steps work in the space of Lie elements, which has the dimension the implicit function theorem needs.
+
+\subsection{Lie elements}
+Let $\cL_N$ be the least subspace of $\cA_N$ that contains the letters and is closed under $[a,b]=ab-ba$, and $\cI_N$ the least subspace that contains $Z_0,\dots,Z_p$ and is stable under $\ad X_j=[X_j,\cdot\,]$ for every $j$. For $x\in\cA_N$ let $\epsilon(x)$ be the sum of the coefficients of the letters in $x$. Write $\log g=\sum_{n=1}^N(-1)^{n+1}(g-1)^n/n$ for $g-1\in\cF_1$; it is the inverse of $x\mapsto e^x$ on $\cF_1$.
+
+\begin{lemma}\label{lem:lie}\lean{PositiveSplitting.UN.mem_lieI_of_eps, PositiveSplitting.UN.ad_mem_lieI, PositiveSplitting.UN.lieI_le_lieL} % english-ok: formula
+$\cI_N\subseteq\cL_N$, $\ad x$ maps $\cI_N$ into itself for every $x\in\cL_N$, and every $x\in\cL_N$ with $\epsilon(x)=0$ lies in $\cI_N$.
+\end{lemma}
+
+\begin{proof}
+The set of $x$ with $[x,\cI_N]\subseteq\cI_N$ is a subspace that contains the letters and, by the Jacobi identity $\ad[a,b]=[\ad a,\ad b]$, is closed under brackets, so it contains $\cL_N$. The subspace $\cL_N\cap\cI_N$ contains the $Z_j$ and is stable under each $\ad X_j$, so it is $\cI_N$. Next, $\C Y+\cI_N$ contains each $X_j=Y/(p+1)+Z_j$ and is closed under brackets, since $[Y,Y]=0$ and $\ad Y$ and $\ad z$, for $z\in\cI_N\subseteq\cL_N$, map $\cI_N$ into itself; so $\cL_N\subseteq\C Y+\cI_N$. Finally $\epsilon(Y)=p+1$, while $\epsilon$ vanishes on $\cI_N$, which lies in $\cF_1$ and whose generators $Z_j$ have $\epsilon(Z_j)=0$, brackets having no component of degree~$1$. This is \decl{PositiveSplitting.UN.mem_lieI_of_eps} in the formalization.
+\end{proof}
+
+The next lemma is the qualitative Baker, Campbell and Hausdorff theorem in $\cA_N$. Its proof below, by a recursion on the powers of a formal variable, uses only identities in the truncated algebra.
+
+\begin{lemma}\label{lem:bch}\lean{PositiveSplitting.UN.nlog_prod_texp_mem_lieL, PositiveSplitting.UN.NilFil.nlog_prod_nexp_mem, PositiveSplitting.UN.NilFil.nlog_nexp_mul_nexp_mem, PositiveSplitting.UN.NilFil.derivative_nexp, PositiveSplitting.UN.ident_deg} % english-ok: formula
+For $x_1,\dots,x_r\in\cL_N$, $\log(e^{x_1}\cdots e^{x_r})\in\cL_N$.
+\end{lemma}
+
+\begin{proof}
+By induction on $r$ it suffices to take $r=2$, $x$ and $y$ in $\cL_N$. In the polynomial ring $\cA_N[t]$, with the derivative in $t$, let $g(t)=e^xe^{ty}$ and $Z(t)=\log g(t)=\sum_{q}z_qt^q$, a polynomial since every element of $\cF_1$ is nilpotent. For $u\in\cF_1[t]$,
+\begin{equation}\label{eq:dexp}
+(e^u)'=\Phi(\ad u)(u')\,e^u,\qquad \Phi(v)=\sum_{n\ge0}\frac{v^n}{(n+1)!},
+\end{equation}
+which follows from $(u^n)'=\sum_{i+j=n-1}u^iu'u^j$ and the finite identity
+\[
+\sum_{i+j=d}\frac{u^ivu^j}{(d+1)!}=\sum_{n+m=d}\frac{(\ad u)^n(v)\,u^m}{(n+1)!\,m!},
+\]
+a sum over antidiagonals of the commuting operators of left and right multiplication by $u$. Since $g'=gy$, \eqref{eq:dexp} gives $\Phi(\ad Z)(Z')=gyg^{-1}=e^{\ad Z}(y)$. Suppose $z_0,\dots,z_q\in\cL_N$. The polynomials whose coefficients of index at most $q$ lie in $\cL_N$ form a subspace $W_q$, stable under $\ad Z$ and containing $e^{\ad Z}(y)$. The operator $\Phi(\ad Z)=1+\sum_{n\ge1}(\ad Z)^n/(n+1)!$ is the identity plus a nilpotent operator that preserves $W_q$, so its inverse is a polynomial in it and preserves $W_q$, and $Z'=\Phi(\ad Z)^{-1}e^{\ad Z}(y)\in W_q$. The coefficient of $t^q$ of $Z'$ is $(q+1)z_{q+1}$, so $z_{q+1}\in\cL_N$. Since $z_0=\log e^x=x$, every $z_q$ lies in $\cL_N$, and so does $Z(1)=\log(e^xe^y)$. This is \decl{PositiveSplitting.UN.nlog_prod_texp_mem_lieL} in the formalization.
+\end{proof}
+
+\subsection{Relaxed products of order \texorpdfstring{$N$}{N}}
+For $w\in\C^{p+1}$ let $X(w)=Y+\sum_jw_jZ_j$. A \emph{piece} is a pair $(\mu,w)$ of a positive integer $\mu$ and $w\in\C^{p+1}$; for a list $Q$ of pieces $(\mu_1,w_1),\dots,(\mu_K,w_K)$, its product is $P(Q)=e^{\mu_1X(w_1)}\cdots e^{\mu_KX(w_K)}$ and its time $c(Q)=\mu_1+\cdots+\mu_K$. As $\sigma_\nu(X(w))=X(\nu w)$, $\sigma_\nu(P(Q))$ is the product of the list $\nu Q$ of the pieces $(\mu_r,\nu w_r)$, and $\sigma_0(P(Q))=e^{c(Q)Y}$. Orders and errors are those of Definition~\ref{def:products}.
+
+The next lemma is one round of the construction of Beauchard, Busnot Laurent and Marbach \cite[Proposition~5.8]{BLM}, there for controls and here for pieces; they iterate it exactly with a regular first factor in the proof of \cite[Proposition~5.4]{BLM}, in Section~5.4 there, and Proposition~\ref{prop:R} does the same.
+
+\begin{lemma}\label{lem:root1}\lean{PositiveSplitting.UN.hasOrder_rootL}
+Let $Q$ be a list of pieces with $P(Q)$ of order $m\ge1$ and time $c(Q)$, let $\omega=e^{2i\pi/(m+2)}$, and let $Q^+$ be the concatenation of the lists $\omega^jQ$, $0\le j\le m+1$. Then $P(Q^+)$ has order $m+1$ and time $(m+2)\,c(Q)$.
+\end{lemma}
+
+\begin{proof}
+Each $P(\omega^jQ)=\sigma_{\omega^j}(P(Q))$ has order $m$ and time $c=c(Q)$, with error $\sigma_{\omega^j}(\Delta(P(Q)))$, since $\sigma_\nu$ is graded and fixes $e^{cY}$. By Lemma~\ref{lem:add}, $P(Q^+)$ has order $m$, time $(m+2)c$ and error $\sum_{j=0}^{m+1}\sigma_{\omega^j}(\Delta(P(Q)))$. As $\sigma_0(P(Q))=e^{cY}$, $\sigma_0(\Delta(P(Q)))=0$, and Lemma~\ref{lem:F2} with $\mu=1$, $d=m+1$ and $K=m+2$ shows that this error is $0$. This is \decl{PositiveSplitting.UN.hasOrder_rootL} in the formalization.
+\end{proof}
+
+For a piece $(\mu,w)$ let $d_{\mu,w}\colon\C^{p+1}\to\cA_N$ be the linear map $\delta\mapsto\Phi\bigl(\ad(\mu X(w))\bigr)\bigl(\mu\sum_j\delta_jZ_j\bigr)$. By~\eqref{eq:dexp}, the derivative of $e^{\mu X(w)}$ in the direction $\delta$ of $w$ is $d_{\mu,w}(\delta)\,e^{\mu X(w)}$. For a list of pieces let $V(Q)$ be defined by $V(\emptyset)=0$ and
+\[
+V\bigl((\mu,w),Q\bigr)=d_{\mu,w}(\C^{p+1})+e^{\ad(\mu X(w))}V(Q).
+\]
+It is the space of the derivatives of $P(Q)$ in the values $w_r$, multiplied on the right by $P(Q)^{-1}$, and it lies in $\cI_N$ by Lemma~\ref{lem:lie}. The list $Q$ is \emph{regular} if $V(Q)=\cI_N$. Appending pieces enlarges $V$: $V(QQ')=V(Q)+\operatorname{Ad}_QV(Q')$, where $\operatorname{Ad}_Q$ is the product of the $e^{\ad(\mu_rX(w_r))}$. The proof of Proposition~\ref{prop:R} starts from the regular list of the next lemma.
+
+\begin{lemma}\label{lem:reg}\lean{PositiveSplitting.UN.exists_regular, PositiveSplitting.UN.vspan_append, PositiveSplitting.UN.lieI_le_map_adL} % english-ok: formula
+For $N\ge1$ there is a regular list of pieces.
+\end{lemma}
+
+\begin{proof}
+This is the maximal rank argument of Krener \cite{Kre74} and of Sussmann and Jurdjevic \cite{SJ72}, also used by Beauchard, Busnot Laurent and Marbach \cite[Section~5.4]{BLM}. Let $Q^*$ be a list of pieces with $\dim V(Q^*)$ largest. For every list $Q'$, $V(Q^*Q')=V(Q^*)+\operatorname{Ad}_{Q^*}V(Q')$ has no larger dimension, so $\operatorname{Ad}_{Q^*}V(Q')\subseteq V(Q^*)$. Let $V_{\mathrm{all}}$ be the sum of the $V(Q')$ over all lists; then $\operatorname{Ad}_{Q^*}V_{\mathrm{all}}\subseteq V(Q^*)$.
+
+$V_{\mathrm{all}}$ contains each $Z_j$: for fixed $w$ and $\delta$, $d_{\mu,w}(\delta)=\sum_{n=0}^{N}\mu^{n+1}(\ad X(w))^n(\sum_j\delta_jZ_j)/(n+1)!$ is a polynomial in $\mu$ whose values at $\mu=1,\dots,N+1$ lie in $V_{\mathrm{all}}$; by the invertibility of the Vandermonde matrix each coefficient does, among them $\sum_j\delta_jZ_j$. $V_{\mathrm{all}}$ is stable under each $e^{\ad(\mu X(w))}$, since $e^{\ad(\mu X(w))}V(Q')\subseteq V((\mu,w),Q')$; this operator is a polynomial in $\mu$, so the same argument shows that $V_{\mathrm{all}}$ is stable under $\ad X(w)$ for every $w$, hence under $\ad Y$ and each $\ad Z_j$, hence under each $\ad X_j$. So $\cI_N\subseteq V_{\mathrm{all}}$, and $\operatorname{Ad}_{Q^*}\cI_N\subseteq V(Q^*)\subseteq\cI_N$. The map $\operatorname{Ad}_{Q^*}$ is injective and $\cI_N$ has finite dimension, so $\operatorname{Ad}_{Q^*}\cI_N=\cI_N$ and $V(Q^*)=\cI_N$. This is \decl{PositiveSplitting.UN.exists_regular} in the formalization.
+\end{proof}
+
+The proof of Lemma~\ref{lem:family2} expands around the list of the next proposition.
+
+\begin{proposition}\label{prop:R}\lean{PositiveSplitting.UN.exists_regular_order, PositiveSplitting.UN.rootL_eq_append, PositiveSplitting.UN.le_vspan_append} % english-ok: formula
+For $N\ge1$ there is a regular list $Q$ of pieces with $P(Q)=e^{c(Q)Y}$ in $\cA_N$.
+\end{proposition}
+
+\begin{proof}
+Take $Q^*$ regular (Lemma~\ref{lem:reg}) and append the piece $(1,w')$ with $w'=-\sum_r\mu_rw_r$. The degree one component of the product is $\sum_r\mu_rX(w_r)+X(w')=(c(Q^*)+1)Y$, so the new list has order $1$, and it is still regular, since appending pieces enlarges $V$. Apply Lemma~\ref{lem:root1} $N-1$ times. Each list $Q^+$ begins with $Q$ (the term $j=0$), so regularity is kept, and order $N$ in $\cA_N$ means $P(Q)=e^{c(Q)Y}$. This is \decl{PositiveSplitting.UN.exists_regular_order} in the formalization.
+\end{proof}
+
+\subsection{Null cells}
+A \emph{block} is $e^{l_0Z_0}e^{l_1Z_1}\cdots e^{l_pZ_p}$ with real $l_0,\dots,l_p>0$. The cells of the next subsection are built on a product of blocks equal to $1$. For $p=1$, $Z_1=-Z_0$, and the single block with $l_0=l_1=1$ is $1$. For $p\ge2$ the degree two component of a block is not $0$. Its existence follows from the argument of Sections~\ref{sec:cone} and~\ref{sec:induction} with inverses in place of roots of unity. Such products are an instance of the identity problem for submonoids of nilpotent groups \cite{BFT13,Sha24,BCMe26,BD24}, and the closure and interior argument of Chon and Lawson \cite[Proposition~3.7]{CL91} gives another route to them.
+
+\begin{lemma}\label{lem:null}\lean{PositiveSplitting.UN.exists_nullCell, PositiveSplitting.UN.claimB, PositiveSplitting.UN.claimB_one, PositiveSplitting.UN.claimB_succ, PositiveSplitting.UN.neg_mem_closure_errConeB, PositiveSplitting.UN.exists_nullCell_of_zstair} % english-ok: formula
+Let $p\ge1$ and $N\ge0$. There are $m\ge1$ and real numbers $l_{b,j}>0$, for $1\le b\le m$ and $0\le j\le p$, with $\sum_bl_{b,j}=1$ for every $j$ and
+\[
+\prod_{b=1}^me^{l_{b,0}Z_0}e^{l_{b,1}Z_1}\cdots e^{l_{b,p}Z_p}=1\quad\text{in }\cA_N .
+\]
+\end{lemma}
+
+\begin{proof}
+Call \emph{block product} a nonempty product of blocks and \emph{relaxed word} a nonempty product of factors $e^{v}$ with $v$ a real combination of the $Z_j$. An element is \emph{null at level $m$} if it has order $m$ and time $0$ in the sense of Definition~\ref{def:products}. Let $B(m)$ be the statement that every relaxed word null at level $m$ is a limit of block products null at level $m$.
+
+$B(1)$: let $R=\prod_ie^{v_i}$ be null at level $1$, so $\sum_iv_i=0$. Since $\sum_jZ_j=0$, each $v_i$ is $\sum_jc_{i,j}Z_j$ with every $c_{i,j}>0$. The block products $\prod_i\bigl(e^{c_{i,0}Z_0/n}\cdots e^{c_{i,p}Z_p/n}\bigr)^n$ have degree one component $\sum_iv_i=0$ and tend to $R$ by the Lie product formula, the image of the one of Lemma~\ref{lem:A1} under the substitution $X_j\mapsto Z_j$.
+
+$B(m)$ implies $B(m+1)$: let $\cC$ be the convex cone of nonnegative combinations of the errors of block products null at level $m$. For such a block product $Q$, the reversed product of the $e^{-l_jZ_j}$ is the relaxed word $Q^{-1}$, null at level $m$ with error $-\Delta(Q)$; by $B(m)$ it is a limit of block products null at level $m$, so $-\Delta(Q)\in\cl\cC$. Hence $-\cC\subseteq\cl\cC$, and Lemma~\ref{lem:decomp} applies to $\cC$. The rest is the proof of Lemma~\ref{lem:step} at time $0$, without its last dilation: a relaxed word null at level $m+1$ is the limit of block products $P_n$ null at level $m$, whose errors are cancelled by dilated block products $\delta_{\lambda}(Q_i)$, which are block products.
+
+If $N=0$, every block product is $1$ in $\cA_0$ and one block, with $l_{1,j}=1$, will do; let $N\ge1$. By $B(N+1)$ applied to the relaxed word $e^{Z_0}e^{-Z_0}=1$, some block product is null at level $N+1$, that is, equal to $1$ in $\cA_N$. Its degree one component $\sum_jL_jZ_j$, with $L_j=\sum_bl_{b,j}$, vanishes, so the $L_j$ are equal, the only linear relation between the $Z_j$ being $\sum_jZ_j=0$; the dilation $\delta_{1/L_0}$ makes them $1$. This is \decl{PositiveSplitting.UN.exists_nullCell} in the formalization.
+\end{proof}
+
+\subsection{Cells and the map \texorpdfstring{$G$}{G}}
+Fix $l$ as in Lemma~\ref{lem:null}, the \emph{null cell}, and index its factors by $\iota=(b,j)$ in the order of the product. For $T\in\C$ and $u\in\C^{p+1}$ let
+\[
+C(T,u)=\prod_{\iota=(b,j)}e^{l_{b,j}(1+Tu_j)(TY/(p+1)+Z_j)} .
+\]
+It is the image under $\sigma_{1/T}$ of a staircase of $m$ blocks with step $T$ and imaginary parts of size $T^2u$, before a dilation. Lemmas~\ref{lem:G} and~\ref{lem:family2} use it through the following logarithm.
+
+\begin{lemma}\label{lem:cell}\lean{PositiveSplitting.UN.cellT_eq, PositiveSplitting.UN.smul_gam, PositiveSplitting.UN.texp_smul_gam, PositiveSplitting.UN.gam_mem_lieL, PositiveSplitting.UN.proj_one_gam_eq} % english-ok: formula
+There is $\gamma(T,u)\in\cA_N$, a polynomial in $(T,u)$, with $C(T,u)=e^{T\gamma(T,u)}$. For $T\ne0$, $\gamma(T,u)\in\cL_N$. If $\sum_ju_j=0$, the degree one component of $\gamma(T,u)$ is $X(u)$ for every $T$.
+\end{lemma}
+
+\begin{proof}
+Write the exponents as $E_\iota=A_\iota+TB_\iota$ with $A_\iota=l_{b,j}Z_j$ and $B_\iota=l_{b,j}\bigl((1+Tu_j)Y/(p+1)+u_jZ_j\bigr)$. By the telescoping identity
+\[
+\prod_\iota e^{E_\iota}-\prod_\iota e^{A_\iota}=\sum_\iota\Bigl(\prod_{\iota'<\iota}e^{E_{\iota'}}\Bigr)\bigl(e^{E_\iota}-e^{A_\iota}\bigr)\Bigl(\prod_{\iota'>\iota}e^{A_{\iota'}}\Bigr),
+\]
+in which $e^{A+TB}-e^A$ is $T$ times a polynomial, and since $\prod_\iota e^{A_\iota}=1$, $C(T,u)=1+TS$ with $S\in\cF_1$ a polynomial in $(T,u)$. Put $\gamma=\sum_{n=1}^N\frac{(-1)^{n+1}}nT^{n-1}S^n$. Then $T\gamma=\log(1+TS)$, so $C=e^{T\gamma}$. For $T\ne0$, the $E_\iota$ lie in $\cL_N$, so $T\gamma=\log C\in\cL_N$ by Lemma~\ref{lem:bch}. The degree one component of $\gamma$ is that of $S$, which is $\sum_\iota B_\iota$ in degree one, that is $\sum_j\bigl(\sum_bl_{b,j}\bigr)\bigl((1+Tu_j)Y/(p+1)+u_jZ_j\bigr)=Y+T\frac{\sum_ju_j}{p+1}Y+\sum_ju_jZ_j$, which is $X(u)$ when $\sum_ju_j=0$. This is \decl{PositiveSplitting.UN.smul_gam} in the formalization.
+\end{proof}
+
+For $\lambda\in\C$ let $D_\lambda(x)=\sum_{d=0}^{N-1}\lambda^dx_{d+1}$, with $x_d$ the component of degree $d$ of $x$; then $\lambda D_\lambda(x)=\delta_\lambda(x)$ for $x\in\cF_1$, $D_\lambda$ maps $\cL_N$ into itself for $\lambda\ne0$, and $D_0(x)=x_1$. For $u\in\C^{p+1}$ let $\bar u=u-\frac1{p+1}\sum_ju_j$, so that $\sum_j\bar u_j=0$ and $X(\bar u)=X(u)$. For integers $\mu_1,\dots,\mu_K\ge0$ and values $w=(w_1,\dots,w_K)$ let
+\[
+G(T,\lambda,w)=\prod_{r=1}^Ke^{\mu_rD_\lambda(\gamma(T,\bar w_r))}.
+\]
+For integers $n_r\ge0$ let $M$ be the staircase made of $n_1$ cells with values $\bar w_1$, then $n_2$ cells with values $\bar w_2$, and so on, where the cell with values $u$ is the staircase of $m$ blocks whose coefficient of $X_j$ in block $b$ is $\lambda Tl_{b,j}(1+Tu_j)$. The proof of Theorem~\ref{thm:upperN} reads $M$ through $G$ by the first lemma below and solves $G=e^{cY}$ by the second.
+
+\begin{lemma}\label{lem:G}\lean{PositiveSplitting.UN.sig_stairL, PositiveSplitting.UN.stair_eq_of_bigG, PositiveSplitting.UN.bigG_zero} % english-ok: formula
+$G(0,0,w)=P(Q)$ for the list $Q$ of the pieces $(\mu_r,w_r)$. If $T\ne0$ and $n_rT\lambda=\mu_r$ for every $r$, then $\sigma_{1/T}(M)=G(T,\lambda,w)$, and if moreover $G(T,\lambda,w)=e^{cY}$, then $M=e^{cY}$.
+\end{lemma}
+
+\begin{proof}
+At $T=\lambda=0$, $D_0(\gamma(0,\bar w_r))$ is the degree one component $X(\bar w_r)=X(w_r)$ by Lemma~\ref{lem:cell}. The substitution $\sigma_{1/T}$ sends $X_j=Y/(p+1)+Z_j$ to $Y/(p+1)+Z_j/T$, so it sends $e^{\lambda Tl(1+Tu_j)X_j}$ to $\delta_\lambda\bigl(e^{l(1+Tu_j)(TY/(p+1)+Z_j)}\bigr)$, and a cell with values $u$ to $\delta_\lambda(C(T,u))=e^{\delta_\lambda(T\gamma)}=e^{T\lambda D_\lambda(\gamma)}$ by Lemma~\ref{lem:cell}. The $n_r$ equal cells give $e^{n_rT\lambda D_\lambda(\gamma)}=e^{\mu_rD_\lambda(\gamma)}$. The last statement follows by applying $\sigma_T=\sigma_{1/T}^{-1}$, which fixes $e^{cY}$. This is \decl{PositiveSplitting.UN.stair_eq_of_bigG} in the formalization.
+\end{proof}
+
+\begin{lemma}\label{lem:family2}\lean{PositiveSplitting.UN.exists_family, PositiveSplitting.UN.exists_dPhi_eq, PositiveSplitting.UN.phi_mem_lieI, PositiveSplitting.UN.exists_implicit, PositiveSplitting.UN.exists_dir} % english-ok: formula
+Let $p\ge1$, $N\ge1$ and fix a null cell. There are integers $\mu_1,\dots,\mu_K\ge0$ with $c=\sum_r\mu_r>0$ and real numbers $\eta>0$ and $W$ such that for all nonzero $T,\lambda\in\C$ with $\lvert T\rvert,\lvert\lambda\rvert<\eta$ there are values $w$ with $\lvert\bar w_{r,j}\rvert\le W$ for all $r,j$ and $G(T,\lambda,w)=e^{cY}$.
+\end{lemma}
+
+\begin{proof}
+Take $Q$ from Proposition~\ref{prop:R} and append the piece $(1,0)$, which keeps regularity and $P(Q)=e^{c(Q)Y}$; let $(\mu_r,w^0_r)$ be its pieces and $c=c(Q)\ge1$. The map $\Phi(T,\lambda,w)=\log\bigl(G(T,\lambda,w)e^{-cY}\bigr)$ is polynomial, and $\Phi(0,0,w^0)=\log\bigl(P(Q)e^{-cY}\bigr)=0$ by Lemma~\ref{lem:G}. For every $v\in V(Q)$ there is a direction $\delta$ along which the derivative of $w\mapsto P(Q(w))$ at $w^0$ is $vP(Q)$; since $P(Q)e^{-cY}=1$ and the derivative of $\log$ at $1$ is the identity, the derivative of $\Phi(0,0,\cdot)$ at $w^0$ in the direction $\delta$ is $v$. So this derivative maps onto $V(Q)=\cI_N$. Let $\pi$ be a linear projection of $\cA_N$ onto $\cI_N$ and $R$ a linear right inverse of $\pi$ composed with that derivative. The implicit function theorem applied to $f\bigl((T,\lambda),z\bigr)=\pi\Phi(T,\lambda,w^0+Rz)$, $z\in\cI_N$, whose derivative in $z$ at $0$ is the identity, gives $\eta>0$ and $z(T,\lambda)$ with $\lVert z\rVert\le1$ and $f=0$ for $\lvert T\rvert,\lvert\lambda\rvert<\eta$. For $T,\lambda\ne0$, $\Phi$ lies in $\cI_N$: $G$ is a product of exponentials of elements of $\cL_N$ (Lemma~\ref{lem:cell}), so $\Phi\in\cL_N$ by Lemma~\ref{lem:bch}, and $\epsilon(\Phi)=\sum_r\mu_r\epsilon(X(w_r))-c(p+1)=0$, so Lemma~\ref{lem:lie} applies. Hence $\Phi=\pi\Phi=0$ and $G=e^{cY}$ at $w=w^0+Rz(T,\lambda)$, and $\lvert\bar w_{r,j}\rvert\le2(\lVert w^0\rVert+\lVert R\rVert)=W$. This is \decl{PositiveSplitting.UN.exists_family} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upperN}]
+Take a null cell of $m$ blocks (Lemma~\ref{lem:null}) and $\mu$, $c$, $\eta$, $W\ge0$ from Lemma~\ref{lem:family2}. Let $L=\lceil1/\eta\rceil+1$ and $\lambda=1/L$. Given $\varepsilon>0$, let $n=L+\lceil W(1+1/\varepsilon)\rceil$ and $T=1/n$, so that $\lvert T\rvert,\lvert\lambda\rvert<\eta$ and $n>W(1+1/\varepsilon)$. Take $w$ from Lemma~\ref{lem:family2} and $n_r=\mu_rnL$, so that $n_rT\lambda=\mu_r$. By Lemma~\ref{lem:G} the staircase $M$, of $cnLm$ blocks, equals $e^{cY}$, and dividing all its coefficients by $c$ gives a solution of~\eqref{eq:main}. Its coefficients are $\rho(1+u/n)$ with $\rho=l_{b,j}/(cLn)>0$ and $\lvert u\rvert\le W$, so $\Re>0$ and $\lvert\Im\rvert\le W/n\cdot\rho\le\varepsilon\rho(1-W/n)\le\varepsilon\Re$, as $n\ge W(1+\varepsilon)/\varepsilon$. Finally $s=cnLm\le mLc\,(L+W+1)(1+1/\varepsilon)$. This is \decl{PositiveSplitting.UN.upper_every} in the formalization.
+\end{proof}
+
+The constant is not explicit: $\eta$ and $W$ come from the implicit function theorem, and the regular list from a maximal dimension.
+
+In the four proofs below, $0<\theta<\pi/2$ and $\varepsilon=\tan\theta$. By Lemma~\ref{lem:arg}, the $\theta$-methods are the solutions of~\eqref{eq:main} with coefficients in $\Sigma_\varepsilon$. Also $\tan\theta\ge\theta$, and $\tan\theta/\theta\to1$ as $\theta\to0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:stages}\textup{(i)}]
+By Theorem~\ref{thm:lower}(i), every $\theta$-method has $s\ge\sqrt{1+\varepsilon^2}/(2\varepsilon)=1/(2\sin\theta)$. This is \decl{PositiveSplitting.stages_lower_arg} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stages}\textup{(ii)}]
+Given $\delta>0$, the last statement of Theorem~\ref{thm:lower} with $\delta/2$ gives $s\ge(\lowerkappa-\delta/2)/\tan\theta$ for small $\theta$, and $(\lowerkappa-\delta/2)/\tan\theta\ge(\lowerkappa-\delta)/\theta$ once $\tan\theta/\theta$ is close enough to $1$; if $\lowerkappa-\delta\le0$ there is nothing to prove. This is \decl{PositiveSplitting.stages_liminf_two_arg} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stages}\textup{(iii)}]
+Theorem~\ref{thm:upperN} gives a number $C'$ and a solution with $s\le C'(1+1/\tan\theta)$, so $C'\ge0$, and then $s\le C'(1+1/\theta)\le C'(1+\pi/2)/\theta$, since $1\le(\pi/2)/\theta$; take $C=C'(1+\pi/2)$. This is \decl{PositiveSplitting.stages_upper_every_arg} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stages}\textup{(iv)}]
+Theorem~\ref{thm:upper3}(iii) gives, for small $\theta$, a solution with $s\le(\upperkappa+\delta)/\tan\theta\le(\upperkappa+\delta)/\theta$. This is \decl{PositiveSplitting.stages_upper_lim_arg} in the formalization.
+\end{proof}
+
+\section{Previous results}\label{sec:related}
+
+\subsection{Existence at every order}
+Symmetric compositions of second order methods give $(\C^+,\C^+)$ methods up to order $14$ \cite{CCDV09,HO09}, \cite[Remark~2.4]{BCCM13}. Blanes, Casas, Chartier and Murua prove that within two families of recursive compositions, one built from a first order method and one of symmetric compositions of a symmetric second order method, every method of order at least $4$, respectively at least $16$, has a coefficient with negative real part \cite[Theorem~2.3]{BCCM13}; they give a composition of order $16$ with all coefficients of positive real part outside these families \cite[Remark~2.5]{BCCM13}. With only the coefficients $a_i$ of one operator constrained, they reach order $44$ with $\Re a_i\ge0$ \cite[Theorem~2.6]{BCCM13} and ask whether every order is reachable \cite[Remark~2.7]{BCCM13}. Beauchard, Busnot Laurent and Marbach answer this with $(\R^+,\C)$ methods of every order \cite[Theorem~1.11]{BLM}, through the controllability of an associated control system; the coefficients on the other operator are then unconstrained, and Question~\ref{q:BLM} asks for both. Blanes, Casas and Murua ask whether compositions of one symmetric second order method with coefficients of positive real part reach every order \cite[Section~2]{BCM10}; such compositions are splitting methods of a special form, the proof of Theorem~\ref{thm:main} does not produce methods of that form, and their question stays open.
+
+Two works are closest to the proof of Theorem~\ref{thm:main}. Beauchard, Busnot Laurent and Marbach sum a homogeneity dilation over the roots of unity in the truncated free algebra \cite[Proposition~5.8]{BLM}: they concatenate a control with its images under the dilation $X_1\mapsto\xi X_1$ of \cite[Proposition~3.6]{BLM}, $\xi$ running over the roots of unity of order $N$, and cancel the error exactly by induction on its valuation, with real positive times on $X_0$ and complex coefficients on $X_1$. The proof of Theorem~\ref{thm:main} uses only the vanishing of the sum at leading order, inside a separation argument; Section~\ref{sec:upperN} uses the exact iteration, as they do. Agrachev and Gamkrelidze \cite{AG93} work with families of flows of analytic vector fields on a manifold. For a point $x_0$ they consider the set $\mathcal E_n$ of the vectors $\xi$ with $x_0\circ h(t)=x_0+t^n\xi+o(t^n)$ for a curve $h$ of the semigroup generated by the flows, with real time $t$. They prove that $\mathcal E_n$ is a convex cone, by reparametrizing and composing curves, and that if $\mathcal E_k=-\mathcal E_k$ for every $k<n$, then the closure of $\mathcal E_n$ contains $x_0\circ\Omega_{n-1}$ and $\mathcal E_n$ spans $x_0\circ\Omega_n$, in their notation \cite[Proposition~3.5]{AG93}; the proof cancels the lower jets order by order. The corollary of that proposition and \cite[Proposition~4.4]{AG93} run the same induction, the family is locally controllable at $x_0$ when $\mathcal E_n$ is the whole tangent space \cite[Proposition~3.4]{AG93}, and $\mathcal E_n=x_0\circ\Omega_n$ when the elements fixed by a finite group of symmetries of the family satisfy a condition \cite[Theorem~4.1]{AG93}. Their induction passes from one order to the next through the relative interior of the orbit of the semigroup in the space of jets \cite[Theorem~3.2]{AG93}, a result on open sets. Here it passes through the approximation statement $A(m)$ of Section~\ref{sec:setting}; the coefficients are complex and confined to a sector, the cone lies in the truncated free algebra, and the substitutions that average the form are not symmetries of the family and keep the sector only for small $\lvert\mu\rvert$.
+
+\subsection{Stages at a given angle}
+Suzuki gives a decomposition of order $3$ into five exponentials $e^{a_1A}e^{b_1B}e^{a_2A}e^{b_2B}e^{a_3A}$ with complex coefficients of arguments up to $30^\circ$, found by Bandrauk \cite[equations~(21) to~(23)]{Suz90}, and notes that none exists with real coefficients \cite[p.~320]{Suz90}; Bandrauk and Shen give it as a composition of two second order methods \cite[equation~(15)]{BS91}, and Chambers derives both facts from the conditions of order $3$ \cite[Section~3.1]{Cha03}. Auzinger, Hofstätter, Ketcheson and Koch introduce the palindromic schemes $b_j=a_{s+1-j}$ \cite[Section~2.2]{AHKK17}; their schemes with complex coefficients include one of order $3$ with three stages and largest argument $27.724^\circ$, and one of order $4$ with five stages and largest argument $32.447^\circ$ \cite[Section~5.1]{AHKK17}, \cite{KochSplit}. The family of Section~\ref{sec:upper3} is made of palindromic schemes. At order~$4$, Prosen and Pi\v{z}orn alternate this decomposition and its complex conjugate \cite[Section~2]{PP06}. As one method, this is the composition of four Strang steps with complex weights of Castella, Chartier, Descombes and Vilmart \cite[Section~2.2.2 and Proposition~2.8]{CCDV09} and of Hansen and Ostermann \cite[Section~2.2, equation~(2.9) with $k=1$, and Theorem~2.4]{HO09}, which Blanes, Casas and Murua also give \cite{BCM10}: it has every coefficient within $30^\circ$ of the positive axis, with five stages one of whose coefficients is zero. The methods of orders~$3$ and~$4$ with complex coefficients of Blanes, Casas and Escorihuela-Tom\`as \cite{BCET22}, of Blanes, Casas, Gonz\'alez and Thalhammer \cite{BCGT24} and of Bernier, Blanes, Casas and Escorihuela-Tom\`as \cite{BBCE26} have largest arguments of at least $30^\circ$, and each has a coefficient zero. Hansen and Ostermann tabulate the largest argument of the coefficients of their methods, which they call the method angle, and recommend making it small \cite[Tables~1 and~2]{HO09}. Ostmeyer gives palindromic methods of order $4$ for any number of operators \cite{Ost23}. These works fix the number of stages; the arguments they reach do not tend to $0$.
+
+\section{Further remarks and open questions}\label{sec:remarks}
+
+\subsection{Complex coefficients}
+The only step of the proof of Theorem~\ref{thm:main} that uses complex numbers is the sum over the roots of unity of order $K=m+2\ge3$ in the proof of Lemma~\ref{lem:cone}. If $S$ is replaced by the positive half line, Lemma~\ref{lem:F3} still holds for small real $\mu$ of both signs, but the only real roots of unity are $\pm1$, and the sum of $\sigma_t(E)$ and $\sigma_{-t}(E)$ keeps the terms $t^qE_q$ with $q$ even. With real nonnegative coefficients the order of a splitting method is at most~$2$ (Section~\ref{sec:intro}). In the lower bounds of Section~\ref{sec:lower}, real coefficients give $\varepsilon=0$, and the zigzag of step~(b) cannot be balanced.
+
+\subsection{Two constructions}
+The proof of Theorem~\ref{thm:main} bounds no number of stages: Lemma~\ref{lem:cone} is proved by contradiction, and the approximations of Lemmas~\ref{lem:A1} and~\ref{lem:step} are limits. Section~\ref{sec:upperN} avoids both. It works with relaxed products, which the substitutions $\sigma_\nu$ map to relaxed products for every complex $\nu$, so the sum over roots of unity cancels the error exactly; and it leaves the relaxed products only once, at the end, where the cells cost a number of stages proportional to $1/\varepsilon$.
 
 \subsection{Open questions}
 \begin{enumerate}[label=(\arabic*)]
-\item For $N\ge3$ and $0<\theta<\pi/2$, let $s(N,\theta)$ be the least $s$ for which~\eqref{eq:two} has a solution with all $a_i$ and $b_i$ in the sector $\lvert\arg z\rvert\le\theta$; it is finite by Theorem~\ref{thm:main}. How does $s(N,\theta)$ grow as $\theta\to0$, and as $N\to\infty$ for fixed $\theta$? No bound, upper or lower, follows from the proof.
-\item Do compositions $\prod_jS(\alpha_jh)$ of one symmetric method $S$ of order~$2$, with $\Re\alpha_j>0$ for all $j$, reach every order? This is the question of \cite[Section~2]{BCM10}. The proof of Theorem~\ref{thm:main} does not produce methods of this form, and the question stays open.
+\item \emph{The constant at order $3$.} By Theorem~\ref{thm:stages}, $\theta\,s_1(3,\theta)$ lies between $\lowerkappa-\delta$ and $\upperkappa+\delta$ for small $\theta$, for every $\delta>0$.
+\begin{conjecture}\label{conj:kappa}\nolean{a conjecture}
+$\theta\,s_1(3,\theta)\to\kappa_*=1/\sqrt{6\sqrt2-8}=1.43549\ldots$ as $\theta\to0$.
+\end{conjecture}
+The support is heuristic and numerical. At leading order in $\varepsilon$, step~(b) of the proof of Theorem~\ref{thm:lower} is sharp, and the imaginary part of $D$, scaled to a function $g$ on $[0,1]$, satisfies $g(0)=g(1)=0$, $\int_0^1g=\int_0^1tg=0$ and $\lvert g'\rvert\le1$. The even profile with slopes $1,-1,1,-1$ and switches at $(2-\sqrt2)/4$, $\frac12$ and $(2+\sqrt2)/4$ satisfies these conditions with $\int_0^1g^2=(3\sqrt2-4)/24$; if no admissible $g$ does better, the proof of Theorem~\ref{thm:lower}\textup{(ii)} with this value in place of Lemma~\ref{lem:rayleigh} gives $\liminf\theta\,s_p(N,\theta)\ge\kappa_*$. The family of Section~\ref{sec:upper3} follows this profile, and its constant $\upperkappa$ exceeds $\kappa_*$ by less than $0.0013$.
+\item \emph{Explicit constants at higher order.} The constant $C$ of Theorem~\ref{thm:stages}(iii) is not explicit. For $N=4$ and $p=1$, an explicit regular relaxed product of order $4$ and a contraction as in Section~\ref{sec:upper3} would make it so. How does $\limsup\theta\,s_p(N,\theta)$ grow with $N$? The construction of Section~\ref{sec:upperN} takes a time growing like $(N+1)!$, and this paper gives no lower bound that grows with $N$ at a fixed angle.
+\item Do compositions $\prod_jS(\alpha_jh)$ of one symmetric method $S$ of order~$2$, with $\Re\alpha_j>0$ for all $j$, reach every order? This is the question of \cite[Section~2]{BCM10}. The proofs of this paper do not produce methods of this form.
 \end{enumerate}
 
 \section{The formal proof}\label{sec:lean}
 
-Theorems~\ref{thm:main} and~\ref{thm:flow}, Corollaries~\ref{cor:two} and~\ref{cor:flow} and Proposition~\ref{prop:flow} are proved in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib20}, in Lean~4.34.1 and Mathlib~v4.34.1 \cite{PSLean}. The statements of Section~\ref{sec:intro} are written in the free associative algebra over $\C$ on $p+1$ letters itself: each exponential is replaced by its Taylor polynomial of degree $N$, and the identity~\eqref{eq:main} is stated as the membership of the difference of its two sides in the span of the words of length greater than $N$. Cutting each exponential after degree $N$ changes the product only by such words, so this is~\eqref{eq:main}. The statement of Theorem~\ref{thm:main} is formalized for every number of letters, every $N\ge0$ and every real $\varepsilon>0$, with the conditions $\Re a_{i,j}>0$ and $\lvert\Im a_{i,j}\rvert\le\varepsilon\Re a_{i,j}$; with $\varepsilon=\tan\theta$ these are the conditions of the theorem. Corollary~\ref{cor:two} is stated separately in the same form with two letters, and proved from the general statement with $\varepsilon=1$. The statements of Section~\ref{sec:flows} are written with Definition~\ref{def:flow} as it stands: Theorem~\ref{thm:flow} for every number of fields, every $N\ge0$ and every $\varepsilon>0$ in the same form, for all complex Banach spaces, and Corollary~\ref{cor:flow} with the composite of~\eqref{eq:SM} written as the list of maps $\Phi_0(\alpha_1T,\cdot),\Phi_1(\beta_1T,\cdot),\dots$, applied from the last to the first.
+Theorems~\ref{thm:stages}, \ref{thm:main}, \ref{thm:flow}, \ref{thm:lower}, \ref{thm:upper3} and~\ref{thm:upperN}, Corollaries~\ref{cor:two} and~\ref{cor:flow} and Proposition~\ref{prop:flow} are proved in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib20}, in Lean~4.34.1 and Mathlib~v4.34.1 \cite{PSLean}. The statements are written in the free associative algebra over $\C$ on $p+1$ letters itself: each exponential is replaced by its Taylor polynomial of degree $N$, and the identity~\eqref{eq:main} is stated as the membership of the difference of its two sides in the span of the words of length greater than $N$. Cutting each exponential after degree $N$ changes the product only by such words, so this is~\eqref{eq:main}. The sector is written $\Re a>0$, $\lvert\Im a\rvert\le\varepsilon\Re a$, that is $a\in\Sigma_\varepsilon$, and Lemma~\ref{lem:arg} is a theorem of its own. The statement of Theorem~\ref{thm:main} is formalized for every number of letters, every $N\ge0$ and every real $\varepsilon>0$; Corollary~\ref{cor:two} is stated separately with two letters and proved from it with $\varepsilon=1$. Theorems~\ref{thm:lower} and~\ref{thm:upperN} are stated as in the text, for $p+1$ letters; Theorem~\ref{thm:upperN} for every number of letters and every $N\ge0$. Theorem~\ref{thm:stages} is stated in the angle, with the coefficients nonzero and $\lvert\arg a\rvert\le\theta$, one Lean theorem for each of its four bounds; Theorems~\ref{thm:lower}, \ref{thm:upper3} and~\ref{thm:upperN} are stated in the slope. The statements of Section~\ref{sec:flows} are written with Definition~\ref{def:flow} as it stands: Theorem~\ref{thm:flow} for every number of fields, every $N\ge0$ and every $\varepsilon>0$ in the same form, for all complex Banach spaces, and Corollary~\ref{cor:flow} with the composite of~\eqref{eq:SM} written as the list of maps $\Phi_0(\alpha_1T,\cdot),\Phi_1(\beta_1T,\cdot),\dots$, applied from the last to the first.
 
-The theorems have no hypothesis and depend on the three standard axioms of Lean and Mathlib, propositional extensionality, the axiom of choice and the soundness of quotients, and on no other axiom. The Lean kernel checks each declaration of the development when it is compiled. Comparator \cite{Comparator} checks the six Lean theorems behind these statements (Proposition~\ref{prop:flow} is two of them) against their statements in a separate file that imports only Mathlib, with no axiom other than these three, and it has every declaration they depend on, those of Mathlib included, checked again by nanoda \cite{nanoda}, an implementation of the Lean kernel written separately. No computation outside Lean enters the proof.
+The theorems have no hypothesis beyond those of their statements and depend on the three standard axioms of Lean and Mathlib, propositional extensionality, the axiom of choice and the soundness of quotients, and on no other axiom. The Lean kernel checks each declaration of the development when it is compiled. Comparator \cite{Comparator} checks the eighteen Lean theorems behind these statements (Theorem~\ref{thm:stages} is four of them, Theorems~\ref{thm:lower} and~\ref{thm:upper3} three each, Proposition~\ref{prop:flow} two, and Lemma~\ref{lem:arg}, Theorems~\ref{thm:main}, \ref{thm:flow} and~\ref{thm:upperN} and Corollaries~\ref{cor:two} and~\ref{cor:flow} one each) against their statements, copied by a program from the statement files of the development into separate files that import only Mathlib, with no axiom other than these three, and it has every declaration they depend on, those of Mathlib included, checked again by nanoda \cite{nanoda}, an implementation of the Lean kernel written separately. The data of the contraction of Lemma~\ref{lem:root} (the point $X_h$, the matrix $A$, the radius and the rational bounds of the coefficients) and the closed forms over a block of equal cells in Lemma~\ref{lem:family} were computed with PARI/GP and are written into the Lean sources, where the kernel checks every identity and every inequality that uses them, so no computation outside Lean enters the proof.
 
-The written proofs follow the formal route and its lemma cuts. The formal proof of Sections~\ref{sec:setting} to~\ref{sec:induction} works in the quotient of the free algebra by the span of the long words, with the norm of its left regular representation, and uses the open sector inside the proof, as in Section~\ref{sec:setting}. The separation in Lemma~\ref{lem:cone} is the geometric Hahn-Banach theorem of Mathlib, and Proposition~\ref{prop:flow} rests on the Picard and Lindel\"of theorem, Gronwall's inequality and the uniqueness theorem for Lipschitz differential equations of Mathlib.
+The written proofs follow the formal route and its lemma cuts. The formal proof of Sections~\ref{sec:setting} to~\ref{sec:induction} works in the quotient of the free algebra by the span of the long words, with the norm of its left regular representation, and uses the open sector inside the proof, as in Section~\ref{sec:setting}. The separation in Lemma~\ref{lem:cone} is the geometric Hahn-Banach theorem of Mathlib, and Proposition~\ref{prop:flow} rests on the Picard and Lindel\"of theorem, Gronwall's inequality and the uniqueness theorem for Lipschitz differential equations of Mathlib. In Section~\ref{sec:lower} the integrals over the segments of the path are replaced by their closed forms in the values at the nodes, except for the imaginary part of $D$, which is a function on $[0,2]$; the inequalities of steps (a) and (b) are proved segment by segment as written. In Section~\ref{sec:upperN} the formal proof uses Mathlib's implicit function theorem for maps with a strict derivative between Banach spaces, and the identity between $\exp$ and $\log$ on $\cF_1$ comes from the identity of formal power series $\exp(\log(1+X))=1+X$ of Mathlib.
 
 \section*{Contact}
 Questions, corrections and comments are welcome as issues on the repository: \url{\repo/issues/new/choose}.

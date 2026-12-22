@@ -1,18 +1,20 @@
 # From the paper to the proof
 
-The Lean declarations behind each numbered statement of the paper, all proved, with the axioms `propext`, `Classical.choice` and `Quot.sound` only. `paper/statement_map.sh` writes this table from the TeX source.
+The Lean declarations behind each numbered statement of the paper, all proved, with the axioms `propext`, `Classical.choice` and `Quot.sound` only. `paper/statement_map.sh` writes this table from the TeX source. Comparator checks the theorems of `config.json` against `PositiveSplitting/Challenge.lean` and those of `config-stages.json` against `PositiveSplitting/ChallengeStages.lean`; the proofs reach them through `PositiveSplitting.Solution`.
 
 | Paper | Lean | File |
 | --- | --- | --- |
-| Theorem 1.2 | `PositiveSplitting.sector_splitting`, `PositiveSplitting.exists_stair` | `PositiveSplitting/Part1/Main.lean` |
-| Corollary 1.3 | `PositiveSplitting.positive_splitting` | `PositiveSplitting/Part1/Main.lean` |
-| Definition 2.1 | `PositiveSplitting.stair`, `PositiveSplitting.relax`, `PositiveSplitting.IsStair`, `PositiveSplitting.IsRelax` | `PositiveSplitting/Part1/Words.lean` |
-| Lemma 2.2 | `PositiveSplitting.err_mul`, `PositiveSplitting.HasOrder.mul` | `PositiveSplitting/Part1/Error.lean` |
-| Lemma 2.3 | `PositiveSplitting.err_dil`, `PositiveSplitting.IsStair.dil`, `PositiveSplitting.isPolyFn_sig` | `PositiveSplitting/Part1/Subst.lean` |
-| Proposition 2.4 | `PositiveSplitting.claimA`, `PositiveSplitting.claimA_one`, `PositiveSplitting.claimA_succ` | `PositiveSplitting/Part1/Induction.lean`, `PositiveSplitting/Part1/Words.lean` |
+| Theorem 1.1 | `PositiveSplitting.stages_lower_arg`, `PositiveSplitting.stages_liminf_two_arg`, `PositiveSplitting.stages_upper_every_arg`, `PositiveSplitting.stages_upper_lim_arg` | `PositiveSplitting/Stages/Main.lean` |
+| Theorem 2.1 | `PositiveSplitting.sector_splitting`, `PositiveSplitting.exists_stair` | `PositiveSplitting/Part1/Main.lean` |
+| Corollary 2.2 | `PositiveSplitting.positive_splitting` | `PositiveSplitting/Part1/Main.lean` |
+| Lemma 2.3 | `PositiveSplitting.sector_iff_arg`, `PositiveSplitting.Stages.sector_iff_arg_aux` | `PositiveSplitting/Stages/Main.lean`, `PositiveSplitting/Stages/Arg.lean` |
+| Definition 2.4 | `PositiveSplitting.stair`, `PositiveSplitting.relax`, `PositiveSplitting.IsStair`, `PositiveSplitting.IsRelax`, `PositiveSplitting.HasOrder`, `PositiveSplitting.err` | `PositiveSplitting/Part1/Words.lean`, `PositiveSplitting/Part1/Error.lean` |
+| Lemma 2.5 | `PositiveSplitting.err_mul`, `PositiveSplitting.HasOrder.mul` | `PositiveSplitting/Part1/Error.lean` |
+| Lemma 2.6 | `PositiveSplitting.err_dil`, `PositiveSplitting.IsStair.dil`, `PositiveSplitting.HasOrder.dil`, `PositiveSplitting.dil_zero_of_isStair`, `PositiveSplitting.continuous_dil`, `PositiveSplitting.isPolyFn_sig`, `PositiveSplitting.IsPolyFn.eval_zero` | `PositiveSplitting/Part1/Subst.lean`, `PositiveSplitting/Part1/Induction.lean` |
+| Proposition 2.7 | `PositiveSplitting.claimA`, `PositiveSplitting.claimA_one`, `PositiveSplitting.claimA_succ` | `PositiveSplitting/Part1/Induction.lean`, `PositiveSplitting/Part1/Words.lean` |
 | Lemma 3.1 | `PositiveSplitting.sig_zero_err` | `PositiveSplitting/Part1/Words.lean` |
-| Lemma 3.2 | `PositiveSplitting.IsPolyFn.sum_roots`, `PositiveSplitting.sum_omega_pow` | `PositiveSplitting/Part1/Roots.lean` |
-| Lemma 3.3 | `PositiveSplitting.eventually_inS_sigList`, `PositiveSplitting.sig_stair`, `PositiveSplitting.err_sig` | `PositiveSplitting/Part1/Words.lean`, `PositiveSplitting/Part1/Subst.lean` |
+| Lemma 3.2 | `PositiveSplitting.IsPolyFn.sum_roots`, `PositiveSplitting.sum_omega_pow`, `PositiveSplitting.isPolyFn_sig` | `PositiveSplitting/Part1/Roots.lean`, `PositiveSplitting/Part1/Subst.lean` |
+| Lemma 3.3 | `PositiveSplitting.eventually_inS_sigList`, `PositiveSplitting.sig_stair`, `PositiveSplitting.err_sig`, `PositiveSplitting.HasOrder.sig` | `PositiveSplitting/Part1/Words.lean`, `PositiveSplitting/Part1/Subst.lean` |
 | Lemma 3.4 | `PositiveSplitting.neg_mem_closure_errCone`, `PositiveSplitting.neg_err_mem_closure`, `PositiveSplitting.exists_dual_pos`, `PositiveSplitting.sum_pow_mul_eq_zero_of_Ioc` | `PositiveSplitting/Part1/Induction.lean`, `PositiveSplitting/Part1/Separation.lean`, `PositiveSplitting/Part1/Poly.lean` |
 | Lemma 4.1 | `PositiveSplitting.claimA_one`, `PositiveSplitting.tendsto_trotter` | `PositiveSplitting/Part1/Words.lean`, `PositiveSplitting/Part1/Trotter.lean` |
 | Lemma 4.2 | `PositiveSplitting.cone_decomp` | `PositiveSplitting/Part1/Separation.lean` |
@@ -23,3 +25,23 @@ The Lean declarations behind each numbered statement of the paper, all proved, w
 | Corollary 5.4 | `PositiveSplitting.flow_positive_splitting` | `PositiveSplitting/Flow/Main.lean` |
 | Lemma 5.5 | `PositiveSplitting.oneFlow_taylor` | `PositiveSplitting/Flow/OneFlow.lean` |
 | Lemma 5.6 | `PositiveSplitting.flowComp_asymp`, `PositiveSplitting.rhoT_isBigO_of_mem` | `PositiveSplitting/Flow/Composite.lean` |
+| Theorem 6.1 | `PositiveSplitting.stages_lower`, `PositiveSplitting.stages_lower_two`, `PositiveSplitting.stages_liminf_two`, `PositiveSplitting.Stages.lower_core`, `PositiveSplitting.Stages.lower_two_core` | `PositiveSplitting/Stages/Main.lean`, `PositiveSplitting/Stages/Lower.lean`, `PositiveSplitting/Stages/Lower2.lean` |
+| Lemma 6.2 | `PositiveSplitting.Stages.prod_ex`, `PositiveSplitting.stages_lower`, `PositiveSplitting.Stages.stages_lower_two_aux`, `PositiveSplitting.Stages.rep_ghighDeg`, `PositiveSplitting.Stages.rep_gexpTrunc_sum`, `PositiveSplitting.Stages.jc_zero_of_order` | `PositiveSplitting/Stages/Rep.lean`, `PositiveSplitting/Stages/Main.lean`, `PositiveSplitting/Stages/Lower2Main.lean`, `PositiveSplitting/Stages/ChainK.lean` |
+| Lemma 6.3 | `PositiveSplitting.Stages.picone_interval` | `PositiveSplitting/Stages/Picone.lean` |
+| Lemma 6.4 | `PositiveSplitting.Stages.rayleigh`, `PositiveSplitting.Stages.rayleigh_gen`, `PositiveSplitting.Stages.S_pos`, `PositiveSplitting.Stages.ibp_right` | `PositiveSplitting/Stages/Rayleigh.lean`, `PositiveSplitting/Stages/TanBound.lean`, `PositiveSplitting/Stages/Picone.lean` |
+| Lemma 6.5 | `PositiveSplitting.Stages.l2_function_bound` | `PositiveSplitting/Stages/L2Fun.lean` |
+| Theorem 7.1 | `PositiveSplitting.stages_upper`, `PositiveSplitting.stages_upper_eps`, `PositiveSplitting.stages_upper_lim`, `PositiveSplitting.Stages.stages_upper_aux`, `PositiveSplitting.Stages.stages_upper_gen`, `PositiveSplitting.Stages.stages_upper_lim_aux`, `PositiveSplitting.Stages.stages_upper_lim_main` | `PositiveSplitting/Stages/Main.lean`, `PositiveSplitting/Stages/Upper.lean`, `PositiveSplitting/Stages/UpperLim.lean` |
+| Lemma 7.2 | `PositiveSplitting.Stages.order3_of_conds` | `PositiveSplitting/Stages/Chain.lean` |
+| Lemma 7.3 | `PositiveSplitting.Stages.fam_st5`, `PositiveSplitting.Stages.famI_scaled`, `PositiveSplitting.Stages.famQ_scaled` | `PositiveSplitting/Stages/Family.lean` |
+| Lemma 7.4 | `PositiveSplitting.Stages.exists_root`, `PositiveSplitting.Stages.exists_root_near`, `PositiveSplitting.Stages.norm_hc_le_gen`, `PositiveSplitting.Stages.stages_upper_lim_aux`, `PositiveSplitting.Stages.const_bound8`, `PositiveSplitting.Stages.Cert.row0_id`, `PositiveSplitting.Stages.Cert.lip_bound`, `PositiveSplitting.Stages.Cert.const_bound`, `PositiveSplitting.Stages.Cert.det_eq` | `PositiveSplitting/Stages/Root.lean`, `PositiveSplitting/Stages/UpperLim.lean`, `PositiveSplitting/Stages/Cert.lean` |
+| Lemma 7.5 | `PositiveSplitting.Stages.sec_one_add`, `PositiveSplitting.Stages.sec_near_real`, `PositiveSplitting.Stages.sec_div`, `PositiveSplitting.Stages.tb_mono`, `PositiveSplitting.Stages.tb3_le`, `PositiveSplitting.Stages.coef_sector_gen`, `PositiveSplitting.Stages.tb_mono_gen`, `PositiveSplitting.Stages.tb8` | `PositiveSplitting/Stages/SectorAlg.lean`, `PositiveSplitting/Stages/Tb.lean`, `PositiveSplitting/Stages/Upper.lean`, `PositiveSplitting/Stages/TbGen.lean`, `PositiveSplitting/Stages/UpperLim.lean` |
+| Theorem 8.1 | `PositiveSplitting.stages_upper_every`, `PositiveSplitting.UN.upper_every`, `PositiveSplitting.UN.sector_coeff`, `PositiveSplitting.UN.count_le` | `PositiveSplitting/Stages/Main.lean`, `PositiveSplitting/Stages/UN/Final.lean`, `PositiveSplitting/Stages/UN/Ineq.lean` |
+| Lemma 8.2 | `PositiveSplitting.UN.mem_lieI_of_eps`, `PositiveSplitting.UN.ad_mem_lieI`, `PositiveSplitting.UN.lieI_le_lieL` | `PositiveSplitting/Stages/UN/Lie.lean` |
+| Lemma 8.3 | `PositiveSplitting.UN.nlog_prod_texp_mem_lieL`, `PositiveSplitting.UN.NilFil.nlog_prod_nexp_mem`, `PositiveSplitting.UN.NilFil.nlog_nexp_mul_nexp_mem`, `PositiveSplitting.UN.NilFil.derivative_nexp`, `PositiveSplitting.UN.ident_deg` | `PositiveSplitting/Stages/UN/Lie.lean`, `PositiveSplitting/Stages/UN/BCH.lean`, `PositiveSplitting/Stages/UN/Deriv.lean`, `PositiveSplitting/Stages/UN/Ident.lean` |
+| Lemma 8.4 | `PositiveSplitting.UN.hasOrder_rootL` | `PositiveSplitting/Stages/UN/Relax.lean` |
+| Lemma 8.5 | `PositiveSplitting.UN.exists_regular`, `PositiveSplitting.UN.vspan_append`, `PositiveSplitting.UN.lieI_le_map_adL` | `PositiveSplitting/Stages/UN/Reg.lean` |
+| Proposition 8.6 | `PositiveSplitting.UN.exists_regular_order`, `PositiveSplitting.UN.rootL_eq_append`, `PositiveSplitting.UN.le_vspan_append` | `PositiveSplitting/Stages/UN/Reg.lean`, `PositiveSplitting/Stages/UN/Relax.lean` |
+| Lemma 8.7 | `PositiveSplitting.UN.exists_nullCell`, `PositiveSplitting.UN.claimB`, `PositiveSplitting.UN.claimB_one`, `PositiveSplitting.UN.claimB_succ`, `PositiveSplitting.UN.neg_mem_closure_errConeB`, `PositiveSplitting.UN.exists_nullCell_of_zstair` | `PositiveSplitting/Stages/UN/Null.lean`, `PositiveSplitting/Stages/UN/NullNorm.lean` |
+| Lemma 8.8 | `PositiveSplitting.UN.cellT_eq`, `PositiveSplitting.UN.smul_gam`, `PositiveSplitting.UN.texp_smul_gam`, `PositiveSplitting.UN.gam_mem_lieL`, `PositiveSplitting.UN.proj_one_gam_eq` | `PositiveSplitting/Stages/UN/Cell.lean` |
+| Lemma 8.9 | `PositiveSplitting.UN.sig_stairL`, `PositiveSplitting.UN.stair_eq_of_bigG`, `PositiveSplitting.UN.bigG_zero` | `PositiveSplitting/Stages/UN/Stair.lean`, `PositiveSplitting/Stages/UN/BigG.lean` |
+| Lemma 8.10 | `PositiveSplitting.UN.exists_family`, `PositiveSplitting.UN.exists_dPhi_eq`, `PositiveSplitting.UN.phi_mem_lieI`, `PositiveSplitting.UN.exists_implicit`, `PositiveSplitting.UN.exists_dir` | `PositiveSplitting/Stages/UN/Implicit.lean`, `PositiveSplitting/Stages/UN/BigG.lean`, `PositiveSplitting/Stages/UN/DerivG.lean` |

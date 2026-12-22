@@ -1,0 +1,21 @@
+{
+  "challenge_module": "PositiveSplitting.ChallengeStages",
+  "solution_module": "PositiveSplitting.Solution",
+  "theorem_names": [
+    "PositiveSplitting.sector_iff_arg",
+    "PositiveSplitting.stages_lower",
+    "PositiveSplitting.stages_lower_arg",
+    "PositiveSplitting.stages_lower_two",
+    "PositiveSplitting.stages_liminf_two",
+    "PositiveSplitting.stages_upper",
+    "PositiveSplitting.stages_upper_eps",
+    "PositiveSplitting.stages_upper_lim",
+    "PositiveSplitting.stages_upper_every",
+    "PositiveSplitting.stages_liminf_two_arg",
+    "PositiveSplitting.stages_upper_every_arg",
+    "PositiveSplitting.stages_upper_lim_arg"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true,
+  "lean_kernel": false
+}

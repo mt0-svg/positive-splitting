@@ -10,7 +10,7 @@ aux=paper/main.aux
 [ -f "$aux" ] || { echo "no $aux: build the paper first" >&2; exit 1; }
 echo "# From the paper to the proof"
 echo
-echo "The Lean declarations behind each numbered statement of the paper, all proved, with the axioms \`propext\`, \`Classical.choice\` and \`Quot.sound\` only. \`paper/statement_map.sh\` writes this table from the TeX source."
+echo "The Lean declarations behind each numbered statement of the paper, all proved, with the axioms \`propext\`, \`Classical.choice\` and \`Quot.sound\` only. \`paper/statement_map.sh\` writes this table from the TeX source. Comparator checks the theorems of \`config.json\` against \`PositiveSplitting/Challenge.lean\` and those of \`config-stages.json\` against \`PositiveSplitting/ChallengeStages.lean\`; the proofs reach them through \`PositiveSplitting.Solution\`."
 echo
 echo "| Paper | Lean | File |"
 echo "| --- | --- | --- |"
@@ -28,7 +28,7 @@ while IFS="$(printf '\t')" read -r env lab ln; do
   for n in $(printf '%s' "$ln" | tr ',' ' '); do
     short=${n##*.}
     f=$(cd "$root" && grep -rlE "^(theorem|lemma|def|noncomputable def|abbrev|structure) ($n|$short|[A-Za-z]+\.$short)([ :({]|$)" PositiveSplitting \
-      | grep -v 'PositiveSplitting/Challenge.lean\|PositiveSplitting/Statement.lean\|PositiveSplitting/FlowStatement.lean' | head -1)
+      | grep -v 'PositiveSplitting/Challenge.lean\|PositiveSplitting/ChallengeStages.lean\|PositiveSplitting/Solution.lean' | head -1)
     [ -n "$f" ] || { echo "MISSING Lean name: $n" >&2; missing=1; }
     decls="${decls:+$decls, }\`$n\`"
     case ", $files, " in *", \`$f\`, "*) ;; *) files="${files:+$files, }\`$f\`" ;; esac

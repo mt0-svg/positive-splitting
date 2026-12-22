@@ -4,11 +4,11 @@ version: "v0.4"
 project:
   name: "positive-splitting"
   description: >-
-    For every number of operators k >= 2, every order N >= 1 and every angle theta < pi/2, there is a splitting
-    method of order N, a product of blocks exp(a_{i,1} X_1) ... exp(a_{i,k} X_k) equal to exp(X_1 + ... + X_k)
-    up to degree N in the free associative algebra over C, all of whose coefficients have positive real part and
-    argument at most theta in absolute value. For two operators this answers Open problem 1 of Beauchard, Busnot Laurent
-    and Marbach on (C+, C+) splitting methods of arbitrary order.
+    Splitting methods of every order for any number of operators with all coefficients in any sector
+    |arg z| <= theta < pi/2, and bounds on their least number of stages s: at every order N >= 3,
+    s >= 1/(2 sin theta) and s >= 1.29713/theta - o(1/theta); at every order, s <= C/theta;
+    at order 3 with two operators, s <= 1.436745/theta + o(1/theta). For two operators the existence
+    answers Open problem 1 of Beauchard, Busnot Laurent and Marbach.
   authors: [mt0-svg]
   license: "Apache-2.0"
 
@@ -24,7 +24,7 @@ sources:
     authors: [mt0-svg]
     id: "https://github.com/mt0-svg/positive-splitting"
     type: original-proof
-    location: "paper/main.tex, Theorem 1.2 and Corollary 1.3"
+    location: "paper/main.tex, Theorems 1.1, 2.1, 5.3, 6.1, 7.1 and 8.1"
     relationship: formalizes
     author_endorsement: n/a
 
@@ -32,10 +32,10 @@ related_formalizations: []
 
 classification:
   arxiv: ["math.NA", "math.OC", "math.RA"]
-  msc2020: ["65L05", "16S10", "93B05", "03B35"]
+  msc2020: ["65L05", "65M12", "16S10", "93B05", "03B35"]
 
 status:
-  scope: "Every numbered statement of the paper, Question 1.1 aside, which Corollary 5.4 answers."
+  scope: "Every numbered statement of the paper, Question 1.2 and Conjecture 10.1 aside."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -76,6 +76,78 @@ status:
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: "config.json"
       literature_dependencies: []
+    - declaration: "PositiveSplitting.sector_iff_arg"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_lower"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_lower_arg"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_lower_two"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_liminf_two"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_upper"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_upper_eps"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_upper_lim"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_upper_every"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_liminf_two_arg"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_upper_every_arg"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.stages_upper_lim_arg"
+      file: "PositiveSplitting/Stages/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-stages.json"
+      literature_dependencies: []
 
 automation:
   methods:
@@ -85,52 +157,129 @@ fidelity:
   divergences: >-
     The identity of the paper in the truncated algebra A_N is stated in the free algebra itself: each exponential
     is its Taylor polynomial of degree N, and the difference of the two sides lies in the span of the words of
-    length greater than N. The sector |arg z| <= theta is written Re z > 0, |Im z| <= eps Re z with eps = tan theta.
-    Letters are indexed by Fin k, from 0. The statement is proved for every k and N, k = 0, k = 1 and N = 0 included.
-    The flows of Definition 1.5 of arXiv 2407.02127 are given local flows (IsLocalFlow: continuous near (0, x0),
-    the identity at time 0, the differential equation in complex time) of maps analytic at x0 in a complex Banach
-    space of one universe, and T is complex with |T| small.
+    length greater than N. Theorem 1.1 is stated with a != 0 and |arg a| <= theta, as the paper states it; in Theorems
+    2.1, 5.3, 6.1, 7.1 and 8.1 the sector is written Re z > 0, |Im z| <= eps Re z, which is |arg z| <= theta for
+    eps = tan theta by sector_iff_arg. Letters are indexed by Fin k, from 0, with k = p + 1. The least number
+    of stages s_p(N, theta) of the paper is not a Lean object: each lower bound is stated for every solution, each
+    upper bound as the existence of a solution with s stages. The flows of Definition 1.5 of arXiv 2407.02127 are
+    given local flows (IsLocalFlow: continuous near (0, x0), the identity at time 0, the differential equation in
+    complex time) of maps analytic at x0 in a complex Banach space of one universe, and T is complex with |T| small.
 
 review:
   status: agent-reviewed
-  notes: "The proof was refereed by agents with fresh context; Comparator, with nanoda as its kernel, checks the six theorems of config.json against PositiveSplitting/Challenge.lean, which imports only Mathlib."
+  notes: "The proofs were refereed by agents with fresh context; Comparator, with nanoda as its kernel, checks the theorems of config.json against PositiveSplitting/Challenge.lean and those of config-stages.json against PositiveSplitting/ChallengeStages.lean, statement files that import only Mathlib, with the proofs reached through PositiveSplitting.Solution."
 alignment:
   namespace: "PositiveSplitting"
   statements:
-    - source: "Theorem 1.2"
+    - source: "Theorem 1.1"
+      lean: "PositiveSplitting.stages_lower_arg"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 1.1"
+      lean: "PositiveSplitting.stages_liminf_two_arg"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 1.1"
+      lean: "PositiveSplitting.stages_upper_every_arg"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 1.1"
+      lean: "PositiveSplitting.stages_upper_lim_arg"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Question 1.2"
+      status: not-formalized
+      notes: "a question; Corollary 5.4 answers it"
+    - source: "Theorem 2.1"
       lean: "PositiveSplitting.sector_splitting"
       module: "PositiveSplitting/Part1/Main.lean"
       status: proved
-    - source: "Corollary 1.3"
+    - source: "Theorem 2.1"
+      lean: "PositiveSplitting.exists_stair"
+      module: "PositiveSplitting/Part1/Main.lean"
+      status: proved
+    - source: "Corollary 2.2"
       lean: "PositiveSplitting.positive_splitting"
       module: "PositiveSplitting/Part1/Main.lean"
       status: proved
-    - source: "Definition 2.1"
+    - source: "Lemma 2.3"
+      lean: "PositiveSplitting.sector_iff_arg"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Lemma 2.3"
+      lean: "PositiveSplitting.Stages.sector_iff_arg_aux"
+      module: "PositiveSplitting/Stages/Arg.lean"
+      status: proved
+    - source: "Definition 2.4"
+      lean: "PositiveSplitting.stair"
+      module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Definition 2.4"
+      lean: "PositiveSplitting.relax"
+      module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Definition 2.4"
       lean: "PositiveSplitting.IsStair"
       module: "PositiveSplitting/Part1/Words.lean"
       status: proved
-    - source: "Definition 2.1"
+    - source: "Definition 2.4"
       lean: "PositiveSplitting.IsRelax"
       module: "PositiveSplitting/Part1/Words.lean"
       status: proved
-    - source: "Definition 2.1"
+    - source: "Definition 2.4"
       lean: "PositiveSplitting.HasOrder"
       module: "PositiveSplitting/Part1/Error.lean"
       status: proved
-    - source: "Lemma 2.2"
+    - source: "Definition 2.4"
+      lean: "PositiveSplitting.err"
+      module: "PositiveSplitting/Part1/Error.lean"
+      status: proved
+    - source: "Lemma 2.5"
       lean: "PositiveSplitting.err_mul"
       module: "PositiveSplitting/Part1/Error.lean"
       status: proved
-    - source: "Lemma 2.3"
+    - source: "Lemma 2.5"
+      lean: "PositiveSplitting.HasOrder.mul"
+      module: "PositiveSplitting/Part1/Error.lean"
+      status: proved
+    - source: "Lemma 2.6"
       lean: "PositiveSplitting.err_dil"
       module: "PositiveSplitting/Part1/Subst.lean"
       status: proved
-    - source: "Lemma 2.3"
+    - source: "Lemma 2.6"
+      lean: "PositiveSplitting.IsStair.dil"
+      module: "PositiveSplitting/Part1/Subst.lean"
+      status: proved
+    - source: "Lemma 2.6"
+      lean: "PositiveSplitting.HasOrder.dil"
+      module: "PositiveSplitting/Part1/Subst.lean"
+      status: proved
+    - source: "Lemma 2.6"
+      lean: "PositiveSplitting.dil_zero_of_isStair"
+      module: "PositiveSplitting/Part1/Induction.lean"
+      status: proved
+    - source: "Lemma 2.6"
+      lean: "PositiveSplitting.continuous_dil"
+      module: "PositiveSplitting/Part1/Subst.lean"
+      status: proved
+    - source: "Lemma 2.6"
       lean: "PositiveSplitting.isPolyFn_sig"
       module: "PositiveSplitting/Part1/Subst.lean"
       status: proved
-    - source: "Proposition 2.4"
+    - source: "Lemma 2.6"
+      lean: "PositiveSplitting.IsPolyFn.eval_zero"
+      module: "PositiveSplitting/Part1/Subst.lean"
+      status: proved
+    - source: "Proposition 2.7"
       lean: "PositiveSplitting.claimA"
+      module: "PositiveSplitting/Part1/Induction.lean"
+      status: proved
+    - source: "Proposition 2.7"
+      lean: "PositiveSplitting.claimA_one"
+      module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Proposition 2.7"
+      lean: "PositiveSplitting.claimA_succ"
       module: "PositiveSplitting/Part1/Induction.lean"
       status: proved
     - source: "Lemma 3.1"
@@ -141,17 +290,53 @@ alignment:
       lean: "PositiveSplitting.IsPolyFn.sum_roots"
       module: "PositiveSplitting/Part1/Roots.lean"
       status: proved
+    - source: "Lemma 3.2"
+      lean: "PositiveSplitting.sum_omega_pow"
+      module: "PositiveSplitting/Part1/Roots.lean"
+      status: proved
+    - source: "Lemma 3.2"
+      lean: "PositiveSplitting.isPolyFn_sig"
+      module: "PositiveSplitting/Part1/Subst.lean"
+      status: proved
     - source: "Lemma 3.3"
       lean: "PositiveSplitting.eventually_inS_sigList"
       module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Lemma 3.3"
+      lean: "PositiveSplitting.sig_stair"
+      module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Lemma 3.3"
+      lean: "PositiveSplitting.err_sig"
+      module: "PositiveSplitting/Part1/Subst.lean"
+      status: proved
+    - source: "Lemma 3.3"
+      lean: "PositiveSplitting.HasOrder.sig"
+      module: "PositiveSplitting/Part1/Subst.lean"
       status: proved
     - source: "Lemma 3.4"
       lean: "PositiveSplitting.neg_mem_closure_errCone"
       module: "PositiveSplitting/Part1/Induction.lean"
       status: proved
+    - source: "Lemma 3.4"
+      lean: "PositiveSplitting.neg_err_mem_closure"
+      module: "PositiveSplitting/Part1/Induction.lean"
+      status: proved
+    - source: "Lemma 3.4"
+      lean: "PositiveSplitting.exists_dual_pos"
+      module: "PositiveSplitting/Part1/Separation.lean"
+      status: proved
+    - source: "Lemma 3.4"
+      lean: "PositiveSplitting.sum_pow_mul_eq_zero_of_Ioc"
+      module: "PositiveSplitting/Part1/Poly.lean"
+      status: proved
     - source: "Lemma 4.1"
       lean: "PositiveSplitting.claimA_one"
       module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Lemma 4.1"
+      lean: "PositiveSplitting.tendsto_trotter"
+      module: "PositiveSplitting/Part1/Trotter.lean"
       status: proved
     - source: "Lemma 4.2"
       lean: "PositiveSplitting.cone_decomp"
@@ -166,16 +351,28 @@ alignment:
       module: "PositiveSplitting/Flow/Defs.lean"
       status: proved
     - source: "Proposition 5.2"
+      lean: "PositiveSplitting.exists_isLocalFlow"
+      module: "PositiveSplitting/Flow/Main.lean"
+      status: proved
+    - source: "Proposition 5.2"
       lean: "PositiveSplitting.IsLocalFlow.unique"
       module: "PositiveSplitting/Flow/Main.lean"
       status: proved
     - source: "Proposition 5.2"
-      lean: "PositiveSplitting.exists_isLocalFlow"
-      module: "PositiveSplitting/Flow/Main.lean"
+      lean: "PositiveSplitting.exists_isLocalFlow_aux"
+      module: "PositiveSplitting/Flow/Exist.lean"
+      status: proved
+    - source: "Proposition 5.2"
+      lean: "PositiveSplitting.IsLocalFlow.unique_of_analyticAt"
+      module: "PositiveSplitting/Flow/Unique.lean"
       status: proved
     - source: "Theorem 5.3"
       lean: "PositiveSplitting.flow_sector_splitting"
       module: "PositiveSplitting/Flow/Main.lean"
+      status: proved
+    - source: "Theorem 5.3"
+      lean: "PositiveSplitting.flow_sector_of_mem"
+      module: "PositiveSplitting/Flow/Composite.lean"
       status: proved
     - source: "Corollary 5.4"
       lean: "PositiveSplitting.flow_positive_splitting"
@@ -189,6 +386,342 @@ alignment:
       lean: "PositiveSplitting.flowComp_asymp"
       module: "PositiveSplitting/Flow/Composite.lean"
       status: proved
-    - source: "Question 1.1"
+    - source: "Lemma 5.6"
+      lean: "PositiveSplitting.rhoT_isBigO_of_mem"
+      module: "PositiveSplitting/Flow/Composite.lean"
+      status: proved
+    - source: "Theorem 6.1"
+      lean: "PositiveSplitting.stages_lower"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 6.1"
+      lean: "PositiveSplitting.stages_lower_two"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 6.1"
+      lean: "PositiveSplitting.stages_liminf_two"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 6.1"
+      lean: "PositiveSplitting.Stages.lower_core"
+      module: "PositiveSplitting/Stages/Lower.lean"
+      status: proved
+    - source: "Theorem 6.1"
+      lean: "PositiveSplitting.Stages.lower_two_core"
+      module: "PositiveSplitting/Stages/Lower2.lean"
+      status: proved
+    - source: "Lemma 6.2"
+      lean: "PositiveSplitting.Stages.prod_ex"
+      module: "PositiveSplitting/Stages/Rep.lean"
+      status: proved
+    - source: "Lemma 6.2"
+      lean: "PositiveSplitting.stages_lower"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Lemma 6.2"
+      lean: "PositiveSplitting.Stages.stages_lower_two_aux"
+      module: "PositiveSplitting/Stages/Lower2Main.lean"
+      status: proved
+    - source: "Lemma 6.2"
+      lean: "PositiveSplitting.Stages.rep_ghighDeg"
+      module: "PositiveSplitting/Stages/Rep.lean"
+      status: proved
+    - source: "Lemma 6.2"
+      lean: "PositiveSplitting.Stages.rep_gexpTrunc_sum"
+      module: "PositiveSplitting/Stages/Rep.lean"
+      status: proved
+    - source: "Lemma 6.2"
+      lean: "PositiveSplitting.Stages.jc_zero_of_order"
+      module: "PositiveSplitting/Stages/ChainK.lean"
+      status: proved
+    - source: "Lemma 6.3"
+      lean: "PositiveSplitting.Stages.picone_interval"
+      module: "PositiveSplitting/Stages/Picone.lean"
+      status: proved
+    - source: "Lemma 6.4"
+      lean: "PositiveSplitting.Stages.rayleigh"
+      module: "PositiveSplitting/Stages/Rayleigh.lean"
+      status: proved
+    - source: "Lemma 6.4"
+      lean: "PositiveSplitting.Stages.rayleigh_gen"
+      module: "PositiveSplitting/Stages/Rayleigh.lean"
+      status: proved
+    - source: "Lemma 6.4"
+      lean: "PositiveSplitting.Stages.S_pos"
+      module: "PositiveSplitting/Stages/TanBound.lean"
+      status: proved
+    - source: "Lemma 6.4"
+      lean: "PositiveSplitting.Stages.ibp_right"
+      module: "PositiveSplitting/Stages/Picone.lean"
+      status: proved
+    - source: "Lemma 6.5"
+      lean: "PositiveSplitting.Stages.l2_function_bound"
+      module: "PositiveSplitting/Stages/L2Fun.lean"
+      status: proved
+    - source: "Theorem 7.1"
+      lean: "PositiveSplitting.stages_upper"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 7.1"
+      lean: "PositiveSplitting.stages_upper_eps"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 7.1"
+      lean: "PositiveSplitting.stages_upper_lim"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 7.1"
+      lean: "PositiveSplitting.Stages.stages_upper_aux"
+      module: "PositiveSplitting/Stages/Upper.lean"
+      status: proved
+    - source: "Theorem 7.1"
+      lean: "PositiveSplitting.Stages.stages_upper_gen"
+      module: "PositiveSplitting/Stages/Upper.lean"
+      status: proved
+    - source: "Theorem 7.1"
+      lean: "PositiveSplitting.Stages.stages_upper_lim_aux"
+      module: "PositiveSplitting/Stages/UpperLim.lean"
+      status: proved
+    - source: "Theorem 7.1"
+      lean: "PositiveSplitting.Stages.stages_upper_lim_main"
+      module: "PositiveSplitting/Stages/UpperLim.lean"
+      status: proved
+    - source: "Lemma 7.2"
+      lean: "PositiveSplitting.Stages.order3_of_conds"
+      module: "PositiveSplitting/Stages/Chain.lean"
+      status: proved
+    - source: "Lemma 7.3"
+      lean: "PositiveSplitting.Stages.fam_st5"
+      module: "PositiveSplitting/Stages/Family.lean"
+      status: proved
+    - source: "Lemma 7.3"
+      lean: "PositiveSplitting.Stages.famI_scaled"
+      module: "PositiveSplitting/Stages/Family.lean"
+      status: proved
+    - source: "Lemma 7.3"
+      lean: "PositiveSplitting.Stages.famQ_scaled"
+      module: "PositiveSplitting/Stages/Family.lean"
+      status: proved
+    - source: "Lemma 7.4"
+      lean: "PositiveSplitting.Stages.exists_root"
+      module: "PositiveSplitting/Stages/Root.lean"
+      status: proved
+    - source: "Lemma 7.4"
+      lean: "PositiveSplitting.Stages.exists_root_near"
+      module: "PositiveSplitting/Stages/Root.lean"
+      status: proved
+    - source: "Lemma 7.4"
+      lean: "PositiveSplitting.Stages.norm_hc_le_gen"
+      module: "PositiveSplitting/Stages/Root.lean"
+      status: proved
+    - source: "Lemma 7.4"
+      lean: "PositiveSplitting.Stages.stages_upper_lim_aux"
+      module: "PositiveSplitting/Stages/UpperLim.lean"
+      status: proved
+    - source: "Lemma 7.4"
+      lean: "PositiveSplitting.Stages.const_bound8"
+      module: "PositiveSplitting/Stages/UpperLim.lean"
+      status: proved
+    - source: "Lemma 7.4"
+      lean: "PositiveSplitting.Stages.Cert.row0_id"
+      module: "PositiveSplitting/Stages/Cert.lean"
+      status: proved
+    - source: "Lemma 7.4"
+      lean: "PositiveSplitting.Stages.Cert.lip_bound"
+      module: "PositiveSplitting/Stages/Cert.lean"
+      status: proved
+    - source: "Lemma 7.4"
+      lean: "PositiveSplitting.Stages.Cert.const_bound"
+      module: "PositiveSplitting/Stages/Cert.lean"
+      status: proved
+    - source: "Lemma 7.4"
+      lean: "PositiveSplitting.Stages.Cert.det_eq"
+      module: "PositiveSplitting/Stages/Cert.lean"
+      status: proved
+    - source: "Lemma 7.5"
+      lean: "PositiveSplitting.Stages.sec_one_add"
+      module: "PositiveSplitting/Stages/SectorAlg.lean"
+      status: proved
+    - source: "Lemma 7.5"
+      lean: "PositiveSplitting.Stages.sec_near_real"
+      module: "PositiveSplitting/Stages/SectorAlg.lean"
+      status: proved
+    - source: "Lemma 7.5"
+      lean: "PositiveSplitting.Stages.sec_div"
+      module: "PositiveSplitting/Stages/SectorAlg.lean"
+      status: proved
+    - source: "Lemma 7.5"
+      lean: "PositiveSplitting.Stages.tb_mono"
+      module: "PositiveSplitting/Stages/Tb.lean"
+      status: proved
+    - source: "Lemma 7.5"
+      lean: "PositiveSplitting.Stages.tb3_le"
+      module: "PositiveSplitting/Stages/Upper.lean"
+      status: proved
+    - source: "Lemma 7.5"
+      lean: "PositiveSplitting.Stages.coef_sector_gen"
+      module: "PositiveSplitting/Stages/Upper.lean"
+      status: proved
+    - source: "Lemma 7.5"
+      lean: "PositiveSplitting.Stages.tb_mono_gen"
+      module: "PositiveSplitting/Stages/TbGen.lean"
+      status: proved
+    - source: "Lemma 7.5"
+      lean: "PositiveSplitting.Stages.tb8"
+      module: "PositiveSplitting/Stages/UpperLim.lean"
+      status: proved
+    - source: "Theorem 8.1"
+      lean: "PositiveSplitting.stages_upper_every"
+      module: "PositiveSplitting/Stages/Main.lean"
+      status: proved
+    - source: "Theorem 8.1"
+      lean: "PositiveSplitting.UN.upper_every"
+      module: "PositiveSplitting/Stages/UN/Final.lean"
+      status: proved
+    - source: "Theorem 8.1"
+      lean: "PositiveSplitting.UN.sector_coeff"
+      module: "PositiveSplitting/Stages/UN/Ineq.lean"
+      status: proved
+    - source: "Theorem 8.1"
+      lean: "PositiveSplitting.UN.count_le"
+      module: "PositiveSplitting/Stages/UN/Ineq.lean"
+      status: proved
+    - source: "Lemma 8.2"
+      lean: "PositiveSplitting.UN.mem_lieI_of_eps"
+      module: "PositiveSplitting/Stages/UN/Lie.lean"
+      status: proved
+    - source: "Lemma 8.2"
+      lean: "PositiveSplitting.UN.ad_mem_lieI"
+      module: "PositiveSplitting/Stages/UN/Lie.lean"
+      status: proved
+    - source: "Lemma 8.2"
+      lean: "PositiveSplitting.UN.lieI_le_lieL"
+      module: "PositiveSplitting/Stages/UN/Lie.lean"
+      status: proved
+    - source: "Lemma 8.3"
+      lean: "PositiveSplitting.UN.nlog_prod_texp_mem_lieL"
+      module: "PositiveSplitting/Stages/UN/Lie.lean"
+      status: proved
+    - source: "Lemma 8.3"
+      lean: "PositiveSplitting.UN.NilFil.nlog_prod_nexp_mem"
+      module: "PositiveSplitting/Stages/UN/BCH.lean"
+      status: proved
+    - source: "Lemma 8.3"
+      lean: "PositiveSplitting.UN.NilFil.nlog_nexp_mul_nexp_mem"
+      module: "PositiveSplitting/Stages/UN/BCH.lean"
+      status: proved
+    - source: "Lemma 8.3"
+      lean: "PositiveSplitting.UN.NilFil.derivative_nexp"
+      module: "PositiveSplitting/Stages/UN/Deriv.lean"
+      status: proved
+    - source: "Lemma 8.3"
+      lean: "PositiveSplitting.UN.ident_deg"
+      module: "PositiveSplitting/Stages/UN/Ident.lean"
+      status: proved
+    - source: "Lemma 8.4"
+      lean: "PositiveSplitting.UN.hasOrder_rootL"
+      module: "PositiveSplitting/Stages/UN/Relax.lean"
+      status: proved
+    - source: "Lemma 8.5"
+      lean: "PositiveSplitting.UN.exists_regular"
+      module: "PositiveSplitting/Stages/UN/Reg.lean"
+      status: proved
+    - source: "Lemma 8.5"
+      lean: "PositiveSplitting.UN.vspan_append"
+      module: "PositiveSplitting/Stages/UN/Reg.lean"
+      status: proved
+    - source: "Lemma 8.5"
+      lean: "PositiveSplitting.UN.lieI_le_map_adL"
+      module: "PositiveSplitting/Stages/UN/Reg.lean"
+      status: proved
+    - source: "Proposition 8.6"
+      lean: "PositiveSplitting.UN.exists_regular_order"
+      module: "PositiveSplitting/Stages/UN/Reg.lean"
+      status: proved
+    - source: "Proposition 8.6"
+      lean: "PositiveSplitting.UN.rootL_eq_append"
+      module: "PositiveSplitting/Stages/UN/Relax.lean"
+      status: proved
+    - source: "Proposition 8.6"
+      lean: "PositiveSplitting.UN.le_vspan_append"
+      module: "PositiveSplitting/Stages/UN/Reg.lean"
+      status: proved
+    - source: "Lemma 8.7"
+      lean: "PositiveSplitting.UN.exists_nullCell"
+      module: "PositiveSplitting/Stages/UN/Null.lean"
+      status: proved
+    - source: "Lemma 8.7"
+      lean: "PositiveSplitting.UN.claimB"
+      module: "PositiveSplitting/Stages/UN/Null.lean"
+      status: proved
+    - source: "Lemma 8.7"
+      lean: "PositiveSplitting.UN.claimB_one"
+      module: "PositiveSplitting/Stages/UN/Null.lean"
+      status: proved
+    - source: "Lemma 8.7"
+      lean: "PositiveSplitting.UN.claimB_succ"
+      module: "PositiveSplitting/Stages/UN/Null.lean"
+      status: proved
+    - source: "Lemma 8.7"
+      lean: "PositiveSplitting.UN.neg_mem_closure_errConeB"
+      module: "PositiveSplitting/Stages/UN/Null.lean"
+      status: proved
+    - source: "Lemma 8.7"
+      lean: "PositiveSplitting.UN.exists_nullCell_of_zstair"
+      module: "PositiveSplitting/Stages/UN/NullNorm.lean"
+      status: proved
+    - source: "Lemma 8.8"
+      lean: "PositiveSplitting.UN.cellT_eq"
+      module: "PositiveSplitting/Stages/UN/Cell.lean"
+      status: proved
+    - source: "Lemma 8.8"
+      lean: "PositiveSplitting.UN.smul_gam"
+      module: "PositiveSplitting/Stages/UN/Cell.lean"
+      status: proved
+    - source: "Lemma 8.8"
+      lean: "PositiveSplitting.UN.texp_smul_gam"
+      module: "PositiveSplitting/Stages/UN/Cell.lean"
+      status: proved
+    - source: "Lemma 8.8"
+      lean: "PositiveSplitting.UN.gam_mem_lieL"
+      module: "PositiveSplitting/Stages/UN/Cell.lean"
+      status: proved
+    - source: "Lemma 8.8"
+      lean: "PositiveSplitting.UN.proj_one_gam_eq"
+      module: "PositiveSplitting/Stages/UN/Cell.lean"
+      status: proved
+    - source: "Lemma 8.9"
+      lean: "PositiveSplitting.UN.sig_stairL"
+      module: "PositiveSplitting/Stages/UN/Stair.lean"
+      status: proved
+    - source: "Lemma 8.9"
+      lean: "PositiveSplitting.UN.stair_eq_of_bigG"
+      module: "PositiveSplitting/Stages/UN/Stair.lean"
+      status: proved
+    - source: "Lemma 8.9"
+      lean: "PositiveSplitting.UN.bigG_zero"
+      module: "PositiveSplitting/Stages/UN/BigG.lean"
+      status: proved
+    - source: "Lemma 8.10"
+      lean: "PositiveSplitting.UN.exists_family"
+      module: "PositiveSplitting/Stages/UN/Implicit.lean"
+      status: proved
+    - source: "Lemma 8.10"
+      lean: "PositiveSplitting.UN.exists_dPhi_eq"
+      module: "PositiveSplitting/Stages/UN/Implicit.lean"
+      status: proved
+    - source: "Lemma 8.10"
+      lean: "PositiveSplitting.UN.phi_mem_lieI"
+      module: "PositiveSplitting/Stages/UN/BigG.lean"
+      status: proved
+    - source: "Lemma 8.10"
+      lean: "PositiveSplitting.UN.exists_implicit"
+      module: "PositiveSplitting/Stages/UN/Implicit.lean"
+      status: proved
+    - source: "Lemma 8.10"
+      lean: "PositiveSplitting.UN.exists_dir"
+      module: "PositiveSplitting/Stages/UN/DerivG.lean"
+      status: proved
+    - source: "Conjecture 10.1"
       status: not-formalized
-      notes: "A question; Corollary 5.4 answers it."
+      notes: "a conjecture"

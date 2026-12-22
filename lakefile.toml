@@ -1,6 +1,6 @@
 name = "positive-splitting"
-version = "1.0.0"
-description = "Splitting methods of every order for any number of operators with all coefficients in any sector |arg z| <= theta, 0 < theta < pi/2, as identities in the free algebra and as estimates on compositions of flows, formalized in Lean 4"
+version = "2.0.0"
+description = "Splitting methods of every order with all coefficients in any sector |arg z| <= theta, 0 < theta < pi/2, and bounds on the least number of their stages, formalized in Lean 4"
 keywords = ["math", "splitting methods", "complex coefficients", "free associative algebra", "convex cones", "formal verification"]
 license = "Apache-2.0"
 licenseFiles = ["LICENSE", "NOTICE"]
@@ -26,14 +26,14 @@ roots = ["PositiveSplitting.Part1.Defs", "PositiveSplitting.Flow.Defs"]
 # The proof.
 [[lean_lib]]
 name = "Main"
-globs = ["PositiveSplitting.Part1.Error", "PositiveSplitting.Part1.Exp", "PositiveSplitting.Part1.Grading", "PositiveSplitting.Part1.Induction", "PositiveSplitting.Part1.Main", "PositiveSplitting.Part1.Model", "PositiveSplitting.Part1.Norm", "PositiveSplitting.Part1.Poly", "PositiveSplitting.Part1.Roots", "PositiveSplitting.Part1.Separation", "PositiveSplitting.Part1.Subst", "PositiveSplitting.Part1.Trotter", "PositiveSplitting.Part1.Words", "PositiveSplitting.Flow.Composite", "PositiveSplitting.Flow.Exist", "PositiveSplitting.Flow.Main", "PositiveSplitting.Flow.OneFlow", "PositiveSplitting.Flow.Ops", "PositiveSplitting.Flow.Reverse", "PositiveSplitting.Flow.Unique"]
-roots = ["PositiveSplitting.Part1.Main", "PositiveSplitting.Flow.Main"]
+globs = ["PositiveSplitting.Part1.Error", "PositiveSplitting.Part1.Exp", "PositiveSplitting.Part1.Grading", "PositiveSplitting.Part1.Induction", "PositiveSplitting.Part1.Main", "PositiveSplitting.Part1.Model", "PositiveSplitting.Part1.Norm", "PositiveSplitting.Part1.Poly", "PositiveSplitting.Part1.Roots", "PositiveSplitting.Part1.Separation", "PositiveSplitting.Part1.Subst", "PositiveSplitting.Part1.Trotter", "PositiveSplitting.Part1.Words", "PositiveSplitting.Flow.Composite", "PositiveSplitting.Flow.Exist", "PositiveSplitting.Flow.Main", "PositiveSplitting.Flow.OneFlow", "PositiveSplitting.Flow.Ops", "PositiveSplitting.Flow.Reverse", "PositiveSplitting.Flow.Unique", "PositiveSplitting.Stages.+"]
+roots = ["PositiveSplitting.Part1.Main", "PositiveSplitting.Flow.Main", "PositiveSplitting.Stages.Main"]
 
-# The statements with `sorry`, which nothing imports, and the module that proves them: the pair
-# Comparator checks (config.json).
+# The statements with `sorry`, which nothing imports, and the module that proves them: the pairs
+# Comparator checks (config.json, config-stages.json).
 [[lean_lib]]
 name = "Challenge"
-roots = ["PositiveSplitting.Challenge"]
+roots = ["PositiveSplitting.Challenge", "PositiveSplitting.ChallengeStages"]
 
 [[lean_lib]]
 name = "Solution"

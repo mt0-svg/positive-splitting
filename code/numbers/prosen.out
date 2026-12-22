@@ -1,0 +1,6 @@
+Prosen-Pizorn coefficients: p1 = conj p5 = 1/4 + i sqrt(3)/12, p2 = conj p4 = 1/2 + i sqrt(3)/6, p3 = 1/2
+  U alone (A, B coefficients p1 .. p5): order 3 residual 4.68 e-97, order 4 residual 2.41 e-2
+  Ubar U at half step, s = 5 with b_5 = 0: order 4 residual 2.62 e-97, order 5 residual 1.59 e-3
+  largest |arg| of its nonzero coefficients: 30.0000000000 deg
+  S(gbar) S(g) S(g) S(gbar), g = 1/4 + i sqrt(3)/12: same coefficients as Ubar U: 1
+  Hansen-Ostermann sigma_{1,1} = 1/4 + i sin(pi/3)/(4 + 4 cos(pi/3)) - g = 1.17 e-97
