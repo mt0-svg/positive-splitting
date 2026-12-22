@@ -1,0 +1,194 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "positive-splitting"
+  description: >-
+    For every number of operators k >= 2, every order N >= 1 and every angle theta < pi/2, there is a splitting
+    method of order N, a product of blocks exp(a_{i,1} X_1) ... exp(a_{i,k} X_k) equal to exp(X_1 + ... + X_k)
+    up to degree N in the free associative algebra over C, all of whose coefficients have positive real part and
+    argument at most theta in absolute value. For two operators this answers Open problem 1 of Beauchard, Busnot Laurent
+    and Marbach on (C+, C+) splitting methods of arbitrary order.
+  authors: [mt0-svg]
+  license: "Apache-2.0"
+
+sources:
+  - title: "Control theory and splitting methods"
+    authors: ["Karine Beauchard", "Adrien Busnot Laurent", "Frédéric Marbach"]
+    id: "https://arxiv.org/abs/2407.02127"
+    type: preprint
+    location: "Section 1.4, Open problem 1"
+    relationship: formalizes
+    author_endorsement: not-contacted
+  - title: "Splitting methods of arbitrary order with all coefficients in an arbitrarily narrow sector"
+    authors: [mt0-svg]
+    id: "https://github.com/mt0-svg/positive-splitting"
+    type: original-proof
+    location: "paper/main.tex, Theorem 1.2 and Corollary 1.3"
+    relationship: formalizes
+    author_endorsement: n/a
+
+related_formalizations: []
+
+classification:
+  arxiv: ["math.NA", "math.OC", "math.RA"]
+  msc2020: ["65L05", "16S10", "93B05", "03B35"]
+
+status:
+  scope: "Every numbered statement of the paper, Question 1.1 aside, which Corollary 5.4 answers."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: "PositiveSplitting.sector_splitting"
+      file: "PositiveSplitting/Part1/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.positive_splitting"
+      file: "PositiveSplitting/Part1/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.flow_sector_splitting"
+      file: "PositiveSplitting/Flow/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.flow_positive_splitting"
+      file: "PositiveSplitting/Flow/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.IsLocalFlow.unique"
+      file: "PositiveSplitting/Flow/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config.json"
+      literature_dependencies: []
+    - declaration: "PositiveSplitting.exists_isLocalFlow"
+      file: "PositiveSplitting/Flow/Main.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+
+fidelity:
+  divergences: >-
+    The identity of the paper in the truncated algebra A_N is stated in the free algebra itself: each exponential
+    is its Taylor polynomial of degree N, and the difference of the two sides lies in the span of the words of
+    length greater than N. The sector |arg z| <= theta is written Re z > 0, |Im z| <= eps Re z with eps = tan theta.
+    Letters are indexed by Fin k, from 0. The statement is proved for every k and N, k = 0, k = 1 and N = 0 included.
+    The flows of Definition 1.5 of arXiv 2407.02127 are given local flows (IsLocalFlow: continuous near (0, x0),
+    the identity at time 0, the differential equation in complex time) of maps analytic at x0 in a complex Banach
+    space of one universe, and T is complex with |T| small.
+
+review:
+  status: agent-reviewed
+  notes: "The proof was refereed by agents with fresh context; Comparator, with nanoda as its kernel, checks the six theorems of config.json against PositiveSplitting/Challenge.lean, which imports only Mathlib."
+alignment:
+  namespace: "PositiveSplitting"
+  statements:
+    - source: "Theorem 1.2"
+      lean: "PositiveSplitting.sector_splitting"
+      module: "PositiveSplitting/Part1/Main.lean"
+      status: proved
+    - source: "Corollary 1.3"
+      lean: "PositiveSplitting.positive_splitting"
+      module: "PositiveSplitting/Part1/Main.lean"
+      status: proved
+    - source: "Definition 2.1"
+      lean: "PositiveSplitting.IsStair"
+      module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Definition 2.1"
+      lean: "PositiveSplitting.IsRelax"
+      module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Definition 2.1"
+      lean: "PositiveSplitting.HasOrder"
+      module: "PositiveSplitting/Part1/Error.lean"
+      status: proved
+    - source: "Lemma 2.2"
+      lean: "PositiveSplitting.err_mul"
+      module: "PositiveSplitting/Part1/Error.lean"
+      status: proved
+    - source: "Lemma 2.3"
+      lean: "PositiveSplitting.err_dil"
+      module: "PositiveSplitting/Part1/Subst.lean"
+      status: proved
+    - source: "Lemma 2.3"
+      lean: "PositiveSplitting.isPolyFn_sig"
+      module: "PositiveSplitting/Part1/Subst.lean"
+      status: proved
+    - source: "Proposition 2.4"
+      lean: "PositiveSplitting.claimA"
+      module: "PositiveSplitting/Part1/Induction.lean"
+      status: proved
+    - source: "Lemma 3.1"
+      lean: "PositiveSplitting.sig_zero_err"
+      module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Lemma 3.2"
+      lean: "PositiveSplitting.IsPolyFn.sum_roots"
+      module: "PositiveSplitting/Part1/Roots.lean"
+      status: proved
+    - source: "Lemma 3.3"
+      lean: "PositiveSplitting.eventually_inS_sigList"
+      module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Lemma 3.4"
+      lean: "PositiveSplitting.neg_mem_closure_errCone"
+      module: "PositiveSplitting/Part1/Induction.lean"
+      status: proved
+    - source: "Lemma 4.1"
+      lean: "PositiveSplitting.claimA_one"
+      module: "PositiveSplitting/Part1/Words.lean"
+      status: proved
+    - source: "Lemma 4.2"
+      lean: "PositiveSplitting.cone_decomp"
+      module: "PositiveSplitting/Part1/Separation.lean"
+      status: proved
+    - source: "Lemma 4.3"
+      lean: "PositiveSplitting.claimA_succ"
+      module: "PositiveSplitting/Part1/Induction.lean"
+      status: proved
+    - source: "Definition 5.1"
+      lean: "PositiveSplitting.IsLocalFlow"
+      module: "PositiveSplitting/Flow/Defs.lean"
+      status: proved
+    - source: "Proposition 5.2"
+      lean: "PositiveSplitting.IsLocalFlow.unique"
+      module: "PositiveSplitting/Flow/Main.lean"
+      status: proved
+    - source: "Proposition 5.2"
+      lean: "PositiveSplitting.exists_isLocalFlow"
+      module: "PositiveSplitting/Flow/Main.lean"
+      status: proved
+    - source: "Theorem 5.3"
+      lean: "PositiveSplitting.flow_sector_splitting"
+      module: "PositiveSplitting/Flow/Main.lean"
+      status: proved
+    - source: "Corollary 5.4"
+      lean: "PositiveSplitting.flow_positive_splitting"
+      module: "PositiveSplitting/Flow/Main.lean"
+      status: proved
+    - source: "Lemma 5.5"
+      lean: "PositiveSplitting.oneFlow_taylor"
+      module: "PositiveSplitting/Flow/OneFlow.lean"
+      status: proved
+    - source: "Lemma 5.6"
+      lean: "PositiveSplitting.flowComp_asymp"
+      module: "PositiveSplitting/Flow/Composite.lean"
+      status: proved
+    - source: "Question 1.1"
+      status: not-formalized
+      notes: "A question; Corollary 5.4 answers it."

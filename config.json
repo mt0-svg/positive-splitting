@@ -1,0 +1,15 @@
+{
+  "challenge_module": "PositiveSplitting.Challenge",
+  "solution_module": "PositiveSplitting.Solution",
+  "theorem_names": [
+    "PositiveSplitting.positive_splitting",
+    "PositiveSplitting.sector_splitting",
+    "PositiveSplitting.flow_sector_splitting",
+    "PositiveSplitting.flow_positive_splitting",
+    "PositiveSplitting.IsLocalFlow.unique",
+    "PositiveSplitting.exists_isLocalFlow"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true,
+  "lean_kernel": false
+}

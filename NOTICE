@@ -1,0 +1,4 @@
+Splitting methods of arbitrary order with all coefficients in an arbitrarily narrow sector
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+No code of another project is copied here; Mathlib is a Lake dependency (README.md, section Built on).

@@ -1,0 +1,400 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{amsmath,amssymb}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{url}
+\usepackage[pdfauthor={311859884+mt0-svg@users.noreply.github.com},
+            pdftitle={Splitting methods of arbitrary order with all coefficients in an arbitrarily narrow sector},
+            pdfkeywords={splitting methods, complex coefficients, positive real part, order conditions, free associative algebra, convex cones, Lean 4, formal verification},
+            bookmarksnumbered=true]{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+\makeatletter\g@addto@macro\UrlBreaks{\do\.\do\_}\makeatother
+\emergencystretch=3em
+% amsart sets subsection titles run-in; put them on their own line
+\makeatletter\def\subsection{\@startsection{subsection}{2}\z@{.7\linespacing\@plus\linespacing}{.5\linespacing}{\normalfont\bfseries}}\makeatother
+\newcommand{\repo}{https://github.com/mt0-svg/positive-splitting}
+% robust, so that amsart does not uppercase the address in the author line
+\DeclareRobustCommand{\authorlink}{\href{\repo/issues/new/choose}{\nolinkurl{311859884+mt0-svg@users.noreply.github.com}}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\numberwithin{equation}{section}
+
+% The map from the paper to the checks, next to each \label; these macros print nothing.
+% statement_map.sh reads them and writes STATEMENTS.md.
+%   \lean{A, B, ...}   the Lean declarations of the statement, the first being the one its proof names;
+%   \nolean{reason}    no Lean declaration, and why;
+\newcommand{\lean}[1]{\ignorespaces}
+\newcommand{\nolean}[1]{\ignorespaces}
+% the Lean declaration named in the last sentence of a proof
+\DeclareUrlCommand\decl{\urlstyle{tt}}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cC}{\mathcal{C}}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\spanR}{\operatorname{span}_{\R}}
+
+\begin{document}
+
+\title[Splitting methods in a narrow sector]{Splitting methods of arbitrary order with all coefficients in an arbitrarily narrow sector}
+\author{\authorlink}
+\thanks{2020 {\em Mathematics Subject Classification.} Primary: 65L05; Secondary: 16S10, 93B05, 03B35.\\\indent
+{\em Key words and phrases.} Splitting methods; complex coefficients; positive real part; order conditions; free associative algebra; convex cones; Lean~4.}
+
+\begin{abstract}
+A splitting method approximates the flow of a sum of vector fields by a composition of flows of the summands, run for complex multiples of the time step. We prove that for every number of summands, every order and every angle $0<\theta<\pi/2$, there is a splitting method of that order all of whose coefficients have positive real part and argument at most $\theta$ in absolute value. For two summands this answers the question of Beauchard, Busnot Laurent and Marbach whether splitting methods of arbitrary order exist with all coefficients of positive real part. The proof is an induction on the order in the truncated free associative algebra. The leading errors of the methods of a given order form a convex cone; averaging a separating linear form over a substitution twisted by roots of unity shows that this cone is a linear space, and dilated methods then cancel any leading error. The result is an existence theorem, and its proof is formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\definecolor{leangreen}{RGB}{0,122,61}
+\newcommand{\badge}[2]{\colorbox{#1}{\strut\textcolor{white}{\sffamily\bfseries\small #2}}}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth} >{\raggedright\arraybackslash}p{0.7\textwidth}}
+\rowcolor{black!6}
+\multicolumn{2}{>{\raggedright\arraybackslash}p{0.93\textwidth}}{\textit{This is AI-generated research: the results, proofs and code were found and written by AI. Credit goes to all the humans whose work it builds on.}}\\
+\badge{leangreen}{Proved in Lean 4} & Theorems~\ref{thm:main} and~\ref{thm:flow} and Corollaries~\ref{cor:two} and~\ref{cor:flow}, the last of which answers Question~\ref{q:BLM}, are proved in Lean~4 with Mathlib, with no hypothesis and only the standard axioms (\path{PositiveSplitting.sector_splitting}, \path{PositiveSplitting.positive_splitting}, \path{PositiveSplitting.flow_sector_splitting} and \path{PositiveSplitting.flow_positive_splitting}).\\
+\rowcolor{black!6}
+\multicolumn{2}{>{\raggedright\arraybackslash}p{0.93\textwidth}}{Lean proofs and the \TeX{} source: \href{\repo}{\texttt{github.com/mt0-svg/positive-splitting}}}\\
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{Introduction}\label{sec:intro}
+
+We prove that splitting methods of every order exist for any number of operators with all coefficients in any sector $\lvert\arg z\rvert\le\theta$, $0<\theta<\pi/2$, of the complex plane. For two operators this answers a question of Beauchard, Busnot Laurent and Marbach (Question~\ref{q:BLM}).
+
+A splitting method approximates the solution of $\dot x=f_0(x)+f_1(x)+\cdots+f_p(x)$ by a composition of flows of the $f_j$, each run for a time $aT$, where $T$ is the step and the coefficients $a$ are fixed numbers. When a flow can be run only forward, as for the heat equation and other parabolic problems, the coefficients must have nonnegative real part. With real nonnegative coefficients the order is at most~$2$ \cite[p.~205]{She89}, \cite[Theorem~3]{Suz91}, \cite[Theorems~1 to~3 and Corollary~4]{GK96}, \cite{BC05}, as recalled in \cite[Section~1.1]{BLM}. Complex coefficients with positive real part were used for parabolic problems by Castella, Chartier, Descombes and Vilmart \cite{CCDV09} and by Hansen and Ostermann \cite{HO09}. Beauchard, Busnot Laurent and Marbach write $(\mathbb A,\mathbb B)$ for the methods whose coefficients on $f_0$ lie in $\mathbb A$ and whose coefficients on $f_1$ lie in $\mathbb B$, with $\C^+$ the open right half plane, and they ask the following question (their Definition~1.5 of a splitting method of order $N$ is recalled in Section~\ref{sec:flows}).
+
+\begin{question}[{Beauchard, Busnot Laurent and Marbach \cite[Section~1.4, Open problem~1]{BLM}}]\label{q:BLM}\nolean{a question; Corollary 5.4 answers it}
+``Do there exist $(\C^+,\C^+)$ splitting methods of arbitrary order?''
+\end{question}
+
+The order of a splitting method is a property of a product of exponentials of formal variables. Let $\cA_N$ be the free associative algebra over $\C$ on letters $X_0,\dots,X_p$, modulo the span of the words of length greater than $N$. An element $x$ of $\cA_N$ without constant term satisfies $x^{N+1}=0$, and $e^x=\sum_{n=0}^{N}x^n/n!$. For $p=1$, coefficients that satisfy~\eqref{eq:two} below form a splitting method of order $N$ for all vector fields $f_0,f_1$ analytic near a point (Theorem~\ref{thm:flow}).
+
+\begin{theorem}\label{thm:main}\lean{PositiveSplitting.sector_splitting, PositiveSplitting.exists_stair}
+Let $p\ge1$ and $N\ge1$ be integers and let $0<\theta<\pi/2$. There exist an integer $s$ and complex numbers $a_{i,j}$, for $1\le i\le s$ and $0\le j\le p$, with $\Re a_{i,j}>0$ and $\lvert\arg a_{i,j}\rvert\le\theta$ for all $i$ and~$j$, such that
+\begin{equation}\label{eq:main}
+\prod_{i=1}^{s} e^{a_{i,0}X_0}\,e^{a_{i,1}X_1}\cdots e^{a_{i,p}X_p}=e^{X_0+X_1+\cdots+X_p}\quad\text{in }\cA_N .
+\end{equation}
+\end{theorem}
+
+For two operators, with $\theta=\pi/4$, the theorem gives the following.
+
+\begin{corollary}\label{cor:two}\lean{PositiveSplitting.positive_splitting}
+For every integer $N\ge1$ there exist an integer $s$ and complex numbers $a_1,b_1,\dots,a_s,b_s$ with $\Re a_i>0$ and $\Re b_i>0$ for all $i$, such that
+\begin{equation}\label{eq:two}
+e^{a_1X_0}e^{b_1X_1}e^{a_2X_0}e^{b_2X_1}\cdots e^{a_sX_0}e^{b_sX_1}=e^{X_0+X_1}\quad\text{in }\cA_N .
+\end{equation}
+\end{corollary}
+
+By Corollary~\ref{cor:flow} and Proposition~\ref{prop:flow}, the coefficients of Corollary~\ref{cor:two} form a $(\C^+,\C^+)$ splitting method of order $N$ in the sense of \cite[Definition~1.5]{BLM}, so the answer to Question~\ref{q:BLM} is yes. Theorem~\ref{thm:main} gives the same for $p+1$ operators, with all coefficients in an arbitrarily narrow sector around the positive axis (Theorem~\ref{thm:flow}). It is an existence theorem: the proof gives no bound on the number $s$ of blocks.
+
+\subsection*{What was known}
+Symmetric compositions of second order methods give $(\C^+,\C^+)$ methods up to order $14$ \cite{CCDV09,HO09}, \cite[Remark~2.4]{BCCM13}. Blanes, Casas, Chartier and Murua prove that within two families of recursive compositions, one built from a first order method and one of symmetric compositions of a symmetric second order method, every method of order at least $4$, respectively at least $16$, has a coefficient with negative real part \cite[Theorem~2.3]{BCCM13}; they give a composition of order $16$ with all coefficients of positive real part outside these families \cite[Remark~2.5]{BCCM13}. With only the coefficients $a_i$ of one operator constrained, they reach order $44$ with $\Re a_i\ge0$ \cite[Theorem~2.6]{BCCM13} and ask whether every order is reachable \cite[Remark~2.7]{BCCM13}. Beauchard, Busnot Laurent and Marbach answer this with $(\R^+,\C)$ methods of every order \cite[Theorem~1.11]{BLM}, through the controllability of an associated control system; the coefficients on the other operator are then unconstrained, and Question~\ref{q:BLM} asks for both. Blanes, Casas and Murua ask whether compositions of one symmetric second order method with coefficients of positive real part reach every order \cite[Section~2]{BCM10}; such compositions are splitting methods of a special form, the proof of Theorem~\ref{thm:main} does not produce methods of that form, and their question stays open.
+
+\subsection*{The method}
+The proof is an induction on the order in $\cA_N$; it uses no formula for the logarithm of a product of exponentials. Let $Y=X_0+\cdots+X_p$. A product of exponentials with coefficients in the sector that agrees with $e^{cY}$ up to degree $m$ has an error, its component of degree $m+1$ minus that of $e^{cY}$. Errors add when products are multiplied and scale by $\lambda^{m+1}$ under the dilation $X_j\mapsto\lambda X_j$, so the errors of order $m$ form a convex cone. The induction step shows that this cone is a linear space. If a real linear form were nonnegative on the cone and positive at one error, one could average it over the substitutions $X_j\mapsto Y/(p+1)+\mu\omega^k\bigl(X_j-Y/(p+1)\bigr)$, $\omega$ a root of unity of order $m+2$ and $0\le k\le m+1$. For small $\lvert\mu\rvert$ these substitutions map products with coefficients in the sector to products of exponentials of linear forms with coefficients in the sector, whose errors lie in the closure of the cone by the induction hypothesis, while the sum over $k$ of the substituted errors is $0$. So the form vanishes along a real segment of $\mu$, and the substituted error depends polynomially on $\mu$, which gives a contradiction at $\mu=1$. Complex coefficients enter only through these roots of unity of order at least~$3$. Once the cone is a linear space, the error of an approximation is cancelled by dilated products, as in the compositions of Creutz and Gocksch, Suzuki and Yoshida \cite{CG89,Suz90,Yos90}.
+
+Two works are closest. Beauchard, Busnot Laurent and Marbach sum a homogeneity dilation over the roots of unity in the truncated free algebra \cite[Proposition~5.8]{BLM}: they concatenate a control with its images under the dilation $X_1\mapsto\xi X_1$ of \cite[Proposition~3.6]{BLM}, $\xi$ running over the roots of unity of order $N$, and cancel the error exactly by induction on its valuation, with real positive times on $X_0$ and complex coefficients on $X_1$. Here only the vanishing of the sum at leading order is used, inside a separation argument. Agrachev and Gamkrelidze \cite{AG93} work with families of flows of analytic vector fields on a manifold. For a point $x_0$ they consider the set $\mathcal E_n$ of the vectors $\xi$ with $x_0\circ h(t)=x_0+t^n\xi+o(t^n)$ for a curve $h$ of the semigroup generated by the flows, with real time $t$. They prove that $\mathcal E_n$ is a convex cone, by reparametrizing and composing curves, and that if $\mathcal E_k=-\mathcal E_k$ for every $k<n$, then the closure of $\mathcal E_n$ contains $x_0\circ\Omega_{n-1}$ and $\mathcal E_n$ spans $x_0\circ\Omega_n$, in their notation \cite[Proposition~3.5]{AG93}; the proof cancels the lower jets order by order. The corollary of that proposition and \cite[Proposition~4.4]{AG93} run the same induction, the family is locally controllable at $x_0$ when $\mathcal E_n$ is the whole tangent space \cite[Proposition~3.4]{AG93}, and $\mathcal E_n=x_0\circ\Omega_n$ when the elements fixed by a finite group of symmetries of the family satisfy a condition \cite[Theorem~4.1]{AG93}. Their induction passes from one order to the next through the relative interior of the orbit of the semigroup in the space of jets \cite[Theorem~3.2]{AG93}, a result on open sets. Here it passes through the approximation statement $A(m)$ of Section~\ref{sec:setting}; the coefficients are complex and confined to a sector, the cone lies in the truncated free algebra, and the substitutions that average the form are not symmetries of the family and keep the sector only for small $\lvert\mu\rvert$.
+
+The proof has four steps.
+\begin{enumerate}[label=(\arabic*)]
+\item Theorem~\ref{thm:main} follows from Proposition~\ref{prop:A}: every product of exponentials of linear forms with coefficients in the sector is a limit of splitting products of the same order and time (Section~\ref{sec:setting}).
+\item Under that statement at order $m$, the errors of order $m$ fill a linear space (Lemma~\ref{lem:cone}, Section~\ref{sec:cone}).
+\item At order $1$ the statement is the Lie product formula, and the passage from $m$ to $m+1$ cancels the error of an approximation by dilated splitting products (Section~\ref{sec:induction}).
+\item The same coefficients satisfy the estimate of a splitting method of order $N$ for vector fields analytic at a point of a complex Banach space, with given local flows: a function of a composition of flows is expanded in powers of the time with Lie derivatives, in the reversed order of the factors (Section~\ref{sec:flows}).
+\end{enumerate}
+Section~\ref{sec:remarks} collects remarks and open questions, and Section~\ref{sec:lean} describes the formal proof.
+
+\subsection*{The formalization}
+Theorems~\ref{thm:main} and~\ref{thm:flow}, Corollaries~\ref{cor:two} and~\ref{cor:flow} and every numbered statement of Sections~\ref{sec:setting} to~\ref{sec:flows} are proved in Lean~4 with Mathlib, with no hypothesis and only the standard axioms. The written proofs follow the formal one, and each ends with the name of its main Lean declaration. Section~\ref{sec:flows} ends with the short argument, in the text, that the flows of \cite[Definition~1.5]{BLM} are the local flows of Proposition~\ref{prop:flow}.
+
+\section{Products of exponentials in the truncated free algebra}\label{sec:setting}
+
+This section sets up the objects of the proof and proves Theorem~\ref{thm:main} from one proposition, Proposition~\ref{prop:A}, which says that every product of exponentials of linear forms with coefficients in a sector is a limit of splitting products of the same order. Sections~\ref{sec:cone} and~\ref{sec:induction} prove it by induction on the order.
+
+\subsection{The algebra}
+Fix integers $p\ge1$ and $N\ge1$. Let $\cA_N$ be the free associative algebra over $\C$ on the letters $X_0,\dots,X_p$ modulo the span of the words of length greater than $N$, so that the words of length at most $N$ form a basis of $\cA_N$. Let $V_d$ be the span of the words of length $d$ and $\cF_d=\bigoplus_{d'\ge d}V_{d'}$, with $\cF_d=0$ for $d>N$; then $\cF_d\cF_{d'}\subseteq\cF_{d+d'}$. For $x\in\cF_1$ we have $x^{N+1}=0$, and we put $e^x=\sum_{n=0}^{N}x^n/n!$. If $x,y\in\cF_1$ commute, then $e^{x+y}=e^xe^y$. The algebra $\cA_N$ has finite dimension and carries its unique vector space topology; multiplication and $x\mapsto e^x$ are continuous. We write
+\[
+Y=X_0+X_1+\cdots+X_p .
+\]
+
+For $0<\theta<\pi/2$ let $S=\{z\in\C:\Re z>0,\ \lvert\Im z\rvert<\Re z\tan\theta\}$, the open sector $\lvert\arg z\rvert<\theta$. It is an open convex cone: it is stable under sums and under multiplication by positive reals.
+
+\begin{definition}\label{def:products}\lean{PositiveSplitting.stair, PositiveSplitting.relax, PositiveSplitting.IsStair, PositiveSplitting.IsRelax}
+A \emph{splitting product} is an element of $\cA_N$ of the form
+\[
+\prod_{i=1}^{s}e^{a_{i,0}X_0}\,e^{a_{i,1}X_1}\cdots e^{a_{i,p}X_p},\qquad s\ge0,\ a_{i,j}\in S,
+\]
+and a \emph{relaxed product} one of the form $\prod_{i=1}^{s}\exp\bigl(\sum_{j=0}^{p}a_{i,j}X_j\bigr)$ with $s\ge0$ and $a_{i,j}\in S$; the empty product is $1$. Let $1\le m$ and $c\in\C$. An element $P\in\cA_N$ has \emph{order $m$ and time $c$} if $P-e^{cY}\in\cF_{m+1}$; its \emph{error} $\Delta(P)\in V_{m+1}$ is then the component of degree $m+1$ of $P-e^{cY}$.
+\end{definition}
+
+The error depends on $m$ and $c$, which will always be clear from the context. An element of order $m$ and time $c$ has order $m+1$ exactly when its error is $0$. The product of two splitting products is a splitting product, and the same holds for relaxed products. The degree one component of a splitting or relaxed product $P$ with coefficients $a_{i,j}$ is $\sum_j\bigl(\sum_ia_{i,j}\bigr)X_j$, so $P$ has order $1$ and time $c$ exactly when $\sum_ia_{i,j}=c$ for every $j$. Errors add under multiplication; this is how errors of lower order are cancelled in Section~\ref{sec:induction}.
+
+\begin{lemma}\label{lem:add}\lean{PositiveSplitting.err_mul, PositiveSplitting.HasOrder.mul}
+If $P$ has order $m$ and time $c$ and $Q$ has order $m$ and time $c'$, then $PQ$ has order $m$ and time $c+c'$, and $\Delta(PQ)=\Delta(P)+\Delta(Q)$.
+\end{lemma}
+
+\begin{proof}
+Write $P=e^{cY}+\Delta(P)+r$ and $Q=e^{c'Y}+\Delta(Q)+r'$ with $r,r'\in\cF_{m+2}$. Since $cY$ and $c'Y$ commute, $e^{cY}e^{c'Y}=e^{(c+c')Y}$. Every other term of the product $PQ$ lies in $\cF_{m+2}$, except $e^{cY}\Delta(Q)+\Delta(P)e^{c'Y}$, which is $\Delta(P)+\Delta(Q)$ modulo $\cF_{m+2}$ because $e^{cY}-1$ and $e^{c'Y}-1$ lie in $\cF_1$. This is \decl{PositiveSplitting.err_mul} in the formalization.
+\end{proof}
+
+\subsection{Two substitutions}
+The proof uses two algebra endomorphisms of $\cA_N$, both defined on the letters and graded, so that they preserve each $\cF_d$ and commute with $x\mapsto e^x$ on $\cF_1$. For a real number $\lambda\ge0$, the \emph{dilation} $\delta_\lambda$ sends $X_j$ to $\lambda X_j$; it multiplies $V_d$ by $\lambda^d$. For $\mu\in\C$, the substitution $\sigma_\mu$ sends
+\[
+X_j\longmapsto\frac{Y}{p+1}+\mu\Bigl(X_j-\frac{Y}{p+1}\Bigr),\qquad 0\le j\le p .
+\]
+It fixes $Y$, and $\sigma_1$ is the identity. The dilation turns a splitting product of order $m$ into one of the same order whose error is scaled by a nonnegative factor; the substitution keeps $Y$ and moves the letters toward $Y/(p+1)$.
+
+The step of Section~\ref{sec:induction} uses part~(i) of the next lemma, and Section~\ref{sec:cone} part~(ii).
+
+\begin{lemma}\label{lem:subst}\lean{PositiveSplitting.err_dil, PositiveSplitting.IsStair.dil, PositiveSplitting.isPolyFn_sig}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Let $P$ be a splitting product of order $m$ and time $c$ and let $\lambda\ge0$. Then $\delta_\lambda(P)$ is a splitting product of order $m$ and time $\lambda c$, with error $\lambda^{m+1}\Delta(P)$, and $\delta_0(P)=1$. The map $(\lambda,x)\mapsto\delta_\lambda(x)$ is continuous.
+\item For $E\in V_d$ there are $E_0,\dots,E_d\in V_d$ with $\sigma_\mu(E)=\sum_{q=0}^{d}\mu^qE_q$ for every $\mu\in\C$; in particular $E_0=\sigma_0(E)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The image of $e^{aX_j}$ is $e^{\lambda aX_j}$, and $\lambda a\in S$ for $\lambda>0$, while $\delta_0(e^{aX_j})=1$. Since $\delta_\lambda$ is graded and maps $e^{cY}$ to $e^{\lambda cY}$, $\delta_\lambda(P)-e^{\lambda cY}=\delta_\lambda(P-e^{cY})$ lies in $\cF_{m+1}$ and has component $\lambda^{m+1}\Delta(P)$ in degree $m+1$. In the basis of words, $\delta_\lambda$ is diagonal with entries $\lambda^d$, continuous in $(\lambda,x)$. (ii) Each $\sigma_\mu(X_j)$ is $Y/(p+1)+\mu Z_j$ with $Z_j=X_j-Y/(p+1)$, so the image of a word of length $d$ is a product of $d$ factors affine in $\mu$; expand. This is \decl{PositiveSplitting.err_dil} and \decl{PositiveSplitting.isPolyFn_sig} in the formalization.
+\end{proof}
+
+\subsection{The proof of Theorem~\ref{thm:main}}
+Theorem~\ref{thm:main} follows from one statement on approximation. For $m\ge1$, let $A(m)$ be the statement: for every real $c>0$, every relaxed product of order $m$ and time $c$ is a limit of splitting products of order $m$ and time~$c$.
+
+\begin{proposition}\label{prop:A}\lean{PositiveSplitting.claimA, PositiveSplitting.claimA_one, PositiveSplitting.claimA_succ}
+$A(m)$ holds for every $m\ge1$.
+\end{proposition}
+
+The proof is an induction: $A(1)$ is the Lie product formula (Lemma~\ref{lem:A1}), and $A(m)$ implies $A(m+1)$ by Lemma~\ref{lem:step}. These are proved in Section~\ref{sec:induction}, after Section~\ref{sec:cone} has shown that the errors of the splitting products of order $m$ fill a linear space.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $S$ as above. The element $e^Y$ is a relaxed product, with $s=1$ and all coefficients equal to $1\in S$, of order $N$ and time $1$, since $e^Y-e^{Y}=0$. By Proposition~\ref{prop:A} with $m=N$, it is a limit of splitting products of order $N$ and time $1$. A splitting product $P$ of order $N$ and time $1$ satisfies $P-e^Y\in\cF_{N+1}=0$, so it is equal to $e^Y$; in particular such a $P$ exists. Its coefficients lie in $S$, so they have positive real part and $\lvert\arg a_{i,j}\rvert<\theta$. This is \decl{PositiveSplitting.sector_splitting} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:two}]
+Take $p=1$ and $\theta=\pi/4$ in Theorem~\ref{thm:main}, $a_i=a_{i,0}$ and $b_i=a_{i,1}$. This is \decl{PositiveSplitting.positive_splitting} in the formalization.
+\end{proof}
+
+\section{The cone of leading errors is a linear space}\label{sec:cone}
+
+This section proves that, under $A(m)$, no linear form can be nonnegative on the errors of all splitting products of order $m$ without vanishing on them (Lemma~\ref{lem:cone}). Three properties of the substitution $\sigma_\mu$ carry the argument: it kills the error at $\mu=0$ (Lemma~\ref{lem:F1}), its values at $\mu\omega^j$, for the roots of unity $\omega^j$ of order $m+2$, sum to zero on an error (Lemma~\ref{lem:F2}), and for small $\lvert\mu\rvert$ it maps splitting products to relaxed products with coefficients in $S$ (Lemma~\ref{lem:F3}). Sums over roots of unity of substitutions also drive the construction of Beauchard, Busnot Laurent and Marbach \cite[Proposition~5.8]{BLM}, who concatenate a control $u$ with $\xi u,\dots,\xi^{N-1}u$, $\xi=e^{2i\pi/N}$, through the dilation $\Lambda_a$ of \cite[Proposition~3.6]{BLM}, which fixes $X_0$ and multiplies $X_1$ by~$a$; $\sigma_\mu$ plays the role of $\Lambda_\mu$ for the letters $Y$ and $X_j-Y/(p+1)$. Here only the vanishing of the sum at leading order is used, inside a separation argument. Cancelling terms by a finite group of symmetries of the inputs goes back to Sussmann \cite[Section~5]{Sus83}, \cite[Theorem~2.4 and Proposition~5.1]{Sus87}, whose theorem Beauchard, Busnot Laurent and Marbach apply with the group generated by $u\mapsto\xi u$ \cite[Section~5.3]{BLM}; averaging a nonnegative form over a compact group acting on an invariant closed convex cone is \cite[Proposition~1.6]{HN93}. The cone of errors below is not invariant under the substitutions: only the orbit $\mu\mapsto\sigma_\mu(\Delta(P))$ of a single error, for small $\lvert\mu\rvert$, stays in its closure.
+
+\begin{lemma}\label{lem:F1}\lean{PositiveSplitting.sig_zero_err}
+If $P$ is a splitting product of order $m\ge1$ and time $c$, then $\sigma_0(\Delta(P))=0$.
+\end{lemma}
+
+\begin{proof}
+Since $\sigma_0(X_j)=Y/(p+1)$ for every $j$, the images of the factors of $P$ commute, and $\sigma_0(P)=e^{\tau Y}$ with $\tau$ the sum of all coefficients of $P$ divided by $p+1$. As $\sigma_0$ fixes $Y$ and is graded, $e^{\tau Y}-e^{cY}=\sigma_0(P-e^{cY})$ lies in $\cF_{m+1}\subseteq\cF_2$; its degree one component $(\tau-c)Y$ vanishes, and $Y\ne0$ in $\cA_N$ since $N\ge1$, so $\tau=c$. Hence $\sigma_0(P-e^{cY})=0$, and its component of degree $m+1$ is $\sigma_0(\Delta(P))=0$. This is \decl{PositiveSplitting.sig_zero_err} in the formalization.
+\end{proof}
+
+\begin{lemma}\label{lem:F2}\lean{PositiveSplitting.IsPolyFn.sum_roots, PositiveSplitting.sum_omega_pow}
+Let $E\in V_d$ with $\sigma_0(E)=0$, let $K>d$ and $\omega=e^{2i\pi/K}$. Then $\sum_{j=0}^{K-1}\sigma_{\mu\omega^j}(E)=0$ for every $\mu\in\C$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:subst}(ii), the sum is $\sum_{q=0}^{d}\mu^qE_q\sum_{j=0}^{K-1}\omega^{jq}$. The inner sum vanishes for $1\le q\le d<K$, and $E_0=\sigma_0(E)=0$. This is \decl{PositiveSplitting.IsPolyFn.sum_roots} in the formalization.
+\end{proof}
+
+\begin{lemma}\label{lem:F3}\lean{PositiveSplitting.eventually_inS_sigList, PositiveSplitting.sig_stair, PositiveSplitting.err_sig}
+Let $P$ be a splitting product. There is $\eta>0$ such that, for every $\mu\in\C$ with $\lvert\mu\rvert<\eta$, $\sigma_\mu(P)$ is a relaxed product. If moreover $P$ has order $m$ and time $c$, then so has $\sigma_\mu(P)$, with error $\sigma_\mu(\Delta(P))$.
+\end{lemma}
+
+\begin{proof}
+For $a\in\C$, $\sigma_\mu(e^{aX_j})=\exp\bigl(\sum_{i\ne j}a\frac{1-\mu}{p+1}X_i+a\frac{1+p\mu}{p+1}X_j\bigr)$. As $\mu\to0$, each of these coefficients tends to $a/(p+1)$, which lies in $S$ when $a$ does. Since $S$ is open and $P$ has finitely many factors, all these coefficients lie in $S$ for $\lvert\mu\rvert$ small. Finally $\sigma_\mu$ fixes $e^{cY}$ and is graded, so $\sigma_\mu(P)-e^{cY}=\sigma_\mu(P-e^{cY})$. This is \decl{PositiveSplitting.eventually_inS_sigList} in the formalization.
+\end{proof}
+
+The induction step of Section~\ref{sec:induction} uses these lemmas through the following one. For $m\ge1$ let $\cC_m$ be the set of finite combinations with nonnegative real coefficients of the errors $\Delta(P)$ of the splitting products $P$ of order $m$ and real time $c>0$. It is a convex cone in $\cA_N$, seen as a real vector space.
+
+\begin{lemma}\label{lem:cone}\lean{PositiveSplitting.neg_mem_closure_errCone, PositiveSplitting.neg_err_mem_closure, PositiveSplitting.exists_dual_pos, PositiveSplitting.sum_pow_mul_eq_zero_of_Ioc}
+Let $m\ge1$ and assume $A(m)$. Then $-g\in\cl\cC_m$ for every $g\in\cC_m$.
+\end{lemma}
+
+\begin{proof}
+The closure of a convex cone is a convex cone, so it suffices to prove $-\Delta(P)\in\cl\cC_m$ for a splitting product $P$ of order $m$ and real time $c>0$. Suppose not. The point $-\Delta(P)$ is then strictly separated from the closed convex set $\cl\cC_m$: there are a real linear form $\ell$ on $\cA_N$ and a real $u$ with $\ell(-\Delta(P))<u<\ell(x)$ for every $x\in\cl\cC_m$. Since $0\in\cl\cC_m$ we have $u<0$, and since $\cl\cC_m$ is stable under multiplication by positive reals, $\ell\ge0$ on $\cl\cC_m$; also $\ell(\Delta(P))>-u>0$.
+
+Let $R$ be a relaxed product of order $m$ and time $c$. By $A(m)$ it is a limit of splitting products $P_n$ of order $m$ and time $c$; the error is the degree $m+1$ component of $x-e^{cY}$, a continuous function of $x$, so $\Delta(R)=\lim \Delta(P_n)\in\cl\cC_m$ and $\ell(\Delta(R))\ge0$.
+
+Take $\eta$ from Lemma~\ref{lem:F3} for $P$, let $K=m+2$ and $\omega=e^{2i\pi/K}$. For real $t$ with $0<t<\eta$ and $0\le j<K$, $\lvert t\omega^j\rvert=t<\eta$, so $\sigma_{t\omega^j}(P)$ is a relaxed product of order $m$ and time $c$ with error $\sigma_{t\omega^j}(\Delta(P))$, and $\ell(\sigma_{t\omega^j}(\Delta(P)))\ge0$. By Lemmas~\ref{lem:F1} and~\ref{lem:F2}, with $d=m+1<K$, these $K$ numbers have sum $\ell(0)=0$, so each is $0$; with $j=0$, $\ell(\sigma_t(\Delta(P)))=0$ for $0<t<\eta$. By Lemma~\ref{lem:subst}(ii), $t\mapsto\ell(\sigma_t(\Delta(P)))=\sum_{q=0}^{m+1}t^q\ell(E_q)$ is a polynomial with real coefficients on the real line ($\ell$ is real linear and $t$ is real). It vanishes on an interval, so it is $0$, and its value at $t=1$ is $\ell(\sigma_1(\Delta(P)))=\ell(\Delta(P))=0$, a contradiction. This is \decl{PositiveSplitting.neg_err_mem_closure} in the formalization.
+\end{proof}
+
+\section{Induction on the order}\label{sec:induction}
+
+This section proves Proposition~\ref{prop:A}: the base case by the Lie product formula, and the induction step by cancelling the error of an approximating splitting product with dilated splitting products. The step uses Lemma~\ref{lem:cone} through a lemma on convex cones (Lemma~\ref{lem:decomp}), which turns $-\cC_m\subseteq\cl\cC_m$ into a decomposition of every element of the span of $\cC_m$ with nonnegative coefficients that tend to $0$ with the element.
+
+That leading terms of products of flows form a convex cone, by reparametrizing time and composing, is a classical step of high order control theory: Krener \cite[Lemmas~3.4 and~3.5 and the cone $K$ before Theorem~3.6]{Kre77}, Agrachev and Gamkrelidze \cite[Proposition~3.5]{AG93}, Bianchini and Stefani \cite[Lemma~1.15]{BS93}. Cancelling the leading error of a method of order $m$ by composing it with dilated copies whose errors scale as the $(m+1)$-th power of the dilation is due to Creutz and Gocksch \cite[equations~(9) to~(12)]{CG89}, and to Suzuki \cite[Theorem~1]{Suz90} and Yoshida \cite[Section~4]{Yos90}.
+
+\begin{lemma}\label{lem:A1}\lean{PositiveSplitting.claimA_one, PositiveSplitting.tendsto_trotter}
+$A(1)$ holds.
+\end{lemma}
+
+\begin{proof}
+For $b_0,\dots,b_p\in S$ and $n\ge1$, the product $\bigl(e^{b_0X_0/n}\cdots e^{b_pX_p/n}\bigr)^n$ is a splitting product, and it tends to $\exp(\sum_jb_jX_j)$ as $n\to\infty$, the Lie product formula \cite{Tro59} for $p+1$ factors: with $B=\sum_jb_jX_j$, the block $u_n=e^{b_0X_0/n}\cdots e^{b_pX_p/n}$ is $e^{B/n}+O(n^{-2})$, the norms of $u_n^k$ and $e^{kB/n}$ are bounded for $k\le n$ in a submultiplicative norm on $\cA_N$, and $u_n^n-e^{B}=\sum_{k<n}u_n^{k}(u_n-e^{B/n})e^{(n-1-k)B/n}$ is $O(n^{-1})$. Replacing each factor of a relaxed product $R$ by such a product gives splitting products that tend to $R$, by continuity of multiplication. Their degree one components are equal to that of $R$, so they have order $1$ and the time of $R$. This is \decl{PositiveSplitting.claimA_one} in the formalization.
+\end{proof}
+
+The induction step turns Lemma~\ref{lem:cone} into a decomposition with coefficients that tend to $0$, by the following lemma on convex cones.
+
+\begin{lemma}\label{lem:decomp}\lean{PositiveSplitting.cone_decomp}
+Let $U$ be a finite dimensional real vector space, $G\subseteq U$, $\cC$ the set of finite combinations of elements of $G$ with nonnegative coefficients and $W$ the span of $G$. If $-g\in\cl\cC$ for every $g\in G$, then there are $g_1,\dots,g_k\in G$ and continuous functions $\kappa_1,\dots,\kappa_k\colon W\to[0,\infty)$ with $\kappa_i(0)=0$ such that $w=\sum_{i=1}^{k}\kappa_i(w)g_i$ for every $w\in W$. In particular $\cC=W$.
+\end{lemma}
+
+\begin{proof}
+The closure of $\cC$ is a convex cone containing $-G$, so it contains $-\cC$. Since $G$ spans $W$, $\cC$ contains a basis $b_1,\dots,b_r$ of $W$; let $\chi_1,\dots,\chi_r$ be the coordinate forms of this basis, continuous on $W$. The point $-(b_1+\cdots+b_r)$ lies in $\cl\cC\subseteq W$, and the set of $w\in W$ with $\chi_i(w)<-1/2$ for all $i$ is a neighbourhood of it in $W$, so it contains some $v\in\cC$: $v=-\sum_i\gamma_ib_i$ with every $\gamma_i>1/2$. For $w\in W$ put $\psi(w)=2\sum_i\lvert\chi_i(w)\rvert$. Then
+\[
+w=\psi(w)\,v+\sum_{i=1}^{r}\bigl(\chi_i(w)+\psi(w)\gamma_i\bigr)b_i ,
+\]
+and every coefficient is continuous, zero at $w=0$ and nonnegative, since $\chi_i(w)+\psi(w)\gamma_i\ge\chi_i(w)+\lvert\chi_i(w)\rvert$. Writing $v$ and each $b_i$ as a combination of elements of $G$ with nonnegative coefficients gives the $g_i$ and the $\kappa_i$. This is \decl{PositiveSplitting.cone_decomp} in the formalization.
+\end{proof}
+
+With Lemmas~\ref{lem:cone} and~\ref{lem:decomp}, the induction step reads as follows; with Lemma~\ref{lem:A1} it proves Proposition~\ref{prop:A}.
+
+\begin{lemma}\label{lem:step}\lean{PositiveSplitting.claimA_succ}
+Let $m\ge1$. Then $A(m)$ implies $A(m+1)$.
+\end{lemma}
+
+\begin{proof}
+Let $G$ be the set of errors $\Delta(Q)$ of the splitting products $Q$ of order $m$ and real time $c>0$, so that $\cC_m$ is the set of nonnegative combinations of $G$, and let $W$ be its span. By Lemmas~\ref{lem:cone} and~\ref{lem:decomp}, there are splitting products $Q_1,\dots,Q_k$ of order $m$ and real times $c_1,\dots,c_k>0$, and continuous $\kappa_i\colon W\to[0,\infty)$ with $\kappa_i(0)=0$, such that $w=\sum_i\kappa_i(w)\,\Delta(Q_i)$ for every $w\in W$.
+
+Let $R$ be a relaxed product of order $m+1$ and time $c>0$. It has order $m$, so by $A(m)$ there are splitting products $P_n$ of order $m$ and time $c$ with $P_n\to R$. Then $\Delta(P_n)\to \Delta(R)=0$, and $w_n=-\Delta(P_n)$ lies in $W$. Put $\lambda_{n,i}=\kappa_i(w_n)^{1/(m+1)}\ge0$, which tends to $0$, and
+\[
+P'_n=P_n\,\delta_{\lambda_{n,1}}(Q_1)\cdots\delta_{\lambda_{n,k}}(Q_k).
+\]
+By Lemmas~\ref{lem:subst}(i) and~\ref{lem:add}, $P'_n$ is a splitting product of order $m$, time $c'_n=c+\sum_i\lambda_{n,i}c_i$ and error $\Delta(P_n)+\sum_i\kappa_i(w_n)\Delta(Q_i)=\Delta(P_n)+w_n=0$, so it has order $m+1$. Since $\delta_{\lambda}(Q_i)\to\delta_0(Q_i)=1$ as $\lambda\to0$, $P'_n\to R$, and the real numbers $c'_n\ge c$ tend to $c$. Finally $\delta_{c/c'_n}(P'_n)$ is a splitting product of order $m+1$ and time $c$, and by continuity of $(\lambda,x)\mapsto\delta_\lambda(x)$ it tends to $\delta_1(R)=R$. This is \decl{PositiveSplitting.claimA_succ} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:A}]
+By induction on $m$, from Lemma~\ref{lem:A1} and Lemma~\ref{lem:step}. This is \decl{PositiveSplitting.claimA} in the formalization.
+\end{proof}
+
+\section{Splitting methods for vector fields}\label{sec:flows}
+
+This section passes from the identity of Theorem~\ref{thm:main} in $\cA_N$ to estimates on compositions of flows, and so to the splitting methods of \cite[Definition~1.5]{BLM}, the setting of Question~\ref{q:BLM}. In that definition, for sets $\mathbb A,\mathbb B\subseteq\C$ and $N\ge1$, coefficients $\alpha\in\mathbb A^s$ and $\beta\in\mathbb B^s$ form a \emph{splitting method of order $N$} when, for all vector fields $f_0,f_1$ on $\mathbb K^\nu$ ($\mathbb K=\R$ or $\C$) and every $x_0\in\mathbb K^\nu$, there is $C$ with
+\begin{equation}\label{eq:SM}
+\bigl\lvert e^{T(f_0+f_1)}x_0-e^{\alpha_1Tf_0}e^{\beta_1Tf_1}\cdots e^{\alpha_sTf_0}e^{\beta_sTf_1}x_0\bigr\rvert\le CT^{N+1}
+\end{equation}
+for $T$ small enough, where $e^{tf}$ is the flow of $f$ at time $t$ and the right side is a composition of maps, the last one written acting first. With complex coefficients the vector fields are holomorphic, so that their flows are defined for small complex times \cite[Section~5.1]{BLM}.
+
+\subsection{Local flows and the estimate}
+Let $\mathbb E$ be a complex Banach space. The statements below take the flows as given, with only the properties the proof uses.
+
+\begin{definition}\label{def:flow}\lean{PositiveSplitting.IsLocalFlow}
+Let $f\colon\mathbb E\to\mathbb E$ and $x_0\in\mathbb E$. A map $\varphi\colon\C\times\mathbb E\to\mathbb E$ is a \emph{local flow of $f$ near $x_0$} if, for every $(t,x)$ in some neighbourhood of $(0,x_0)$, $\varphi$ is continuous at $(t,x)$, $\varphi(0,x)=x$, and $t\mapsto\varphi(t,x)$ has the complex derivative $f(\varphi(t,x))$ at~$t$.
+\end{definition}
+
+A local flow is continuous in $(t,x)$ and holomorphic in $t$; nothing is assumed of its dependence on $x$ beyond continuity. By the next proposition, a field analytic at $x_0$ has a local flow near $x_0$, and only one near $(0,x_0)$: the hypotheses of the estimates below can be met, and the estimates concern the flow of each field, not a choice among several.
+
+\begin{proposition}\label{prop:flow}\lean{PositiveSplitting.exists_isLocalFlow, PositiveSplitting.IsLocalFlow.unique, PositiveSplitting.exists_isLocalFlow_aux, PositiveSplitting.IsLocalFlow.unique_of_analyticAt}
+Let $\mathbb E$ be a complex Banach space and $f\colon\mathbb E\to\mathbb E$ analytic at $x_0$. Then $f$ has a local flow near $x_0$, and two local flows of $f$ near $x_0$ agree on a neighbourhood of $(0,x_0)$.
+\end{proposition}
+
+\begin{proof}
+Existence. On a closed ball $\bar B$ around $x_0$, $f$ is complex differentiable, $\lVert Df\rVert\le D$, and $\lVert f(y)-f(x)-Df(x)(y-x)\rVert\le K\lVert y-x\rVert^2$ for $x,y\in\bar B$. For $t$ small and $x$ near $x_0$, the Picard and Lindel\"of theorem gives a solution $u$ on the real interval $[0,1]$ of $u'=tf(u)$ with $u(0)=x$, which stays in $\bar B$; put $\varphi(t,x)=u(1)$. Then $\varphi(0,x)=x$. Gronwall's inequality for approximate solutions, applied to the solutions for nearby $(t,x)$, gives the joint continuity of $\varphi$. For the derivative in $t$, the function $v(\zeta)=u(\zeta)+h\zeta f(u(\zeta))$ solves the equation $v'=(t+h)f(v)$ up to an error $O(\lvert h\rvert^2)$, because $Df$ is complex linear; Gronwall's inequality then gives $\varphi(t+h,x)=\varphi(t,x)+hf(\varphi(t,x))+O(\lvert h\rvert^2)$. This is \decl{PositiveSplitting.exists_isLocalFlow} in the formalization. Uniqueness. For $(T,y)$ near $(0,x_0)$ and each of the two flows, $u(\zeta)=\varphi(\zeta T,y)$, $0\le\zeta\le1$, solves the real differential equation $u'=Tf(u)$ with $u(0)=y$ and stays near $x_0$. The field $f$ is strictly differentiable at $x_0$, hence Lipschitz near $x_0$, and solutions of a Lipschitz equation with the same initial value agree; at $\zeta=1$ the two flows agree at $(T,y)$. This is \decl{PositiveSplitting.IsLocalFlow.unique} in the formalization.
+\end{proof}
+
+The composite of the theorem below is that of~\eqref{eq:SM}: the first factor written is applied last.
+
+\begin{theorem}\label{thm:flow}\lean{PositiveSplitting.flow_sector_splitting, PositiveSplitting.flow_sector_of_mem}
+Let $p\ge1$ and $N\ge1$ be integers and let $0<\theta<\pi/2$. There exist an integer $s$ and complex numbers $a_{i,j}$, for $1\le i\le s$ and $0\le j\le p$, with $\Re a_{i,j}>0$ and $\lvert\arg a_{i,j}\rvert\le\theta$ for all $i$ and $j$, with the following property. Let $\mathbb E$ be a complex Banach space, $x_0\in\mathbb E$, $f_0,\dots,f_p\colon\mathbb E\to\mathbb E$ maps analytic at $x_0$, $\Phi_j$ a local flow of $f_j$ near $x_0$ for each $j$, and $\Psi$ a local flow of $f_0+\cdots+f_p$ near $x_0$. Then there are $C$ and $\rho>0$ such that, for every complex $T$ with $\lvert T\rvert<\rho$,
+\[
+\bigl\lVert\Psi(T,x_0)-\Phi_0(a_{1,0}T,\cdot)\circ\Phi_1(a_{1,1}T,\cdot)\circ\cdots\circ\Phi_p(a_{s,p}T,\cdot)(x_0)\bigr\rVert\le C\lvert T\rvert^{N+1}.
+\]
+Every family of complex numbers $a_{i,j}$ that satisfies~\eqref{eq:main} has this property.
+\end{theorem}
+
+For two vector fields, with $\theta=\pi/4$, it gives the following.
+
+\begin{corollary}\label{cor:flow}\lean{PositiveSplitting.flow_positive_splitting}
+For every integer $N\ge1$ there exist an integer $s$ and complex numbers $\alpha_1,\beta_1,\dots,\alpha_s,\beta_s$ with $\Re\alpha_i>0$ and $\Re\beta_i>0$ for all $i$, with the following property. For every complex Banach space $\mathbb E$, every $x_0\in\mathbb E$, all maps $f_0,f_1$ analytic at $x_0$ with local flows $\Phi_0,\Phi_1$ near $x_0$, and every local flow $\Psi$ of $f_0+f_1$ near $x_0$, there are $C$ and $\rho>0$ such that, for every complex $T$ with $\lvert T\rvert<\rho$,
+\[
+\bigl\lVert\Psi(T,x_0)-\Phi_0(\alpha_1T,\cdot)\circ\Phi_1(\beta_1T,\cdot)\circ\cdots\circ\Phi_0(\alpha_sT,\cdot)\circ\Phi_1(\beta_sT,\cdot)(x_0)\bigr\rVert\le C\lvert T\rvert^{N+1}.
+\]
+\end{corollary}
+
+\begin{proof}
+The estimate is Theorem~\ref{thm:flow} with $p=1$ and $\theta=\pi/4$, $\alpha_i=a_{i,0}$ and $\beta_i=a_{i,1}$. This is \decl{PositiveSplitting.flow_positive_splitting} in the formalization.
+\end{proof}
+
+Let $f_0,f_1$ be holomorphic vector fields on an open set of $\C^\nu$, as in \cite[Definition~1.5]{BLM} with complex coefficients. By Proposition~\ref{prop:flow} each of $f_0$, $f_1$ and $f_0+f_1$ has a local flow near each point $x_0$. For a complex number $\alpha$ and the local flow $\varphi$ of $f$, the map $\zeta\mapsto\varphi(\alpha\zeta,x)$ solves $u'=\alpha f(u)$ for real $\zeta$, so it is the flow of $\alpha f$ at real time $\zeta$, the flow $e^{\alpha\zeta f}x$ of~\eqref{eq:SM}, by uniqueness of solutions. So the composite of~\eqref{eq:SM} is that of Corollary~\ref{cor:flow} for these local flows, and the coefficients $(\alpha,\beta)$ of Corollary~\ref{cor:flow} form a $(\C^+,\C^+)$ splitting method of order $N$ in the sense of \cite[Definition~1.5]{BLM}: the answer to Question~\ref{q:BLM} is yes.
+
+\subsection{The proof of Theorem~\ref{thm:flow}}
+The proof expands a function of the composite in powers of $T$ with Lie derivatives, as in the Chen and Fliess series of \cite[Proposition~9.2]{BLM}, using only the equations of the flows in~$t$. Fix $\mathbb E$, $x_0$ and maps $f_0,\dots,f_p$ analytic at $x_0$, so analytic on an open neighbourhood $\Omega$ of $x_0$. Let $\mathcal D$ be the space of maps $h\colon\mathbb E\to\mathbb E$ that are complex Fr\'echet differentiable to all orders on~$\Omega$, $Dh(x)$ denoting the complex derivative. For $g\in\mathcal D$, the Lie derivative $L_g\colon\mathcal D\to\mathcal D$ sends $h$ to $x\mapsto Dh(x)\,g(x)$ on $\Omega$; write $L_j=L_{f_j}$, so that $L_{f_0+\cdots+f_p}=L_0+\cdots+L_p$. For $T\in\C$ let $\Theta_T$ be the algebra morphism from the free algebra on $X_0,\dots,X_p$ to the linear endomorphisms of $\mathcal D$ with $X_j\mapsto TL_j$. It maps a word of length $n$ to $T^n$ times a composition of $n$ operators $L_j$, so for $h\in\mathcal D$ and an element $w$ of the span of the words of length greater than $N$, $\Theta_T(w)h(x_0)=O(\lvert T\rvert^{N+1})$. The first lemma expands one flow; the second composes them and reverses the order of the factors.
+
+\begin{lemma}\label{lem:oneflow}\lean{PositiveSplitting.oneFlow_taylor}
+Let $g\in\mathcal D$, $\varphi$ a local flow of $g$ near $x_0$, $n\ge0$ and $h\in\mathcal D$. There is $C$ such that, for $(t,y)$ near $(0,x_0)$,
+\[
+\Bigl\lVert h(\varphi(t,y))-\sum_{m<n}\frac{t^m}{m!}(L_g^mh)(y)\Bigr\rVert\le C\lvert t\rvert^n .
+\]
+\end{lemma}
+
+\begin{proof}
+By induction on $n$; the neighbourhood of $(0,x_0)$ is in each case a product $\{\lvert t\rvert<\eta\}\times V$ of a disc and an open neighbourhood $V$ of $x_0$, contained in the neighbourhood of Definition~\ref{def:flow}, on which $\varphi(t,y)\in\Omega$. For $n=0$ the left side is bounded near $(0,x_0)$, since $h\circ\varphi$ is continuous at $(0,x_0)$. For the step from $n$ to $n+1$, take the product neighbourhood inside that of the induction hypothesis for $L_gh$, fix $(t,y)$ in it, and let $\Xi(t')$ be the difference for $n+1$ at $(t',y)$, for $\lvert t'\rvert\le\lvert t\rvert$, so that $(t',y)$ stays in the neighbourhood. By the chain rule and the equation of the flow, $\Xi'(t')=(L_gh)(\varphi(t',y))-\sum_{m<n}\frac{t'^m}{m!}(L_g^mL_gh)(y)$, which is the difference for $n$ and the function $L_gh$, so $\lVert\Xi'(t')\rVert\le C\lvert t'\rvert^n$ by the induction hypothesis. Since $\Xi(0)=h(y)-h(y)=0$, the mean value inequality on the segment from $0$ to $t$ gives $\lVert\Xi(t)\rVert\le C\lvert t\rvert^{n+1}$. This is \decl{PositiveSplitting.oneFlow_taylor} in the formalization.
+\end{proof}
+
+\begin{lemma}\label{lem:composite}\lean{PositiveSplitting.flowComp_asymp, PositiveSplitting.rhoT_isBigO_of_mem}
+Let $\Phi_j$ be a local flow of $f_j$ near $x_0$ for each $j$, let $(j_1,z_1),\dots,(j_M,z_M)$ be pairs of an index and a complex number, and
+\[
+\Gamma(T)=\Phi_{j_1}(z_1T,\cdot)\circ\cdots\circ\Phi_{j_M}(z_MT,\cdot)(x_0).
+\]
+Then $\Gamma(T)\to x_0$ as $T\to0$, and for every $h\in\mathcal D$, $h(\Gamma(T))=\Theta_T(H)h(x_0)+O(\lvert T\rvert^{N+1})$, where $H=e^{z_MX_{j_M}}\cdots e^{z_1X_{j_1}}$, with each exponential cut after degree $N$, is the product in the reversed order.
+\end{lemma}
+
+\begin{proof}
+By induction on $M$; for $M=0$ both sides are $h(x_0)$. Write $\Gamma(T)=\Phi_{j_1}(z_1T,\Gamma'(T))$, where $\Gamma'$ is the composite of the last $M-1$ factors and $H'=e^{z_MX_{j_M}}\cdots e^{z_2X_{j_2}}$. By induction $\Gamma'(T)\to x_0$, so Lemma~\ref{lem:oneflow} with $n=N+1$ applies at $(z_1T,\Gamma'(T))$ and gives $\Gamma(T)\to x_0$ and
+\[
+h(\Gamma(T))=\sum_{m\le N}\frac{(z_1T)^m}{m!}(L_{j_1}^mh)(\Gamma'(T))+O(\lvert T\rvert^{N+1}).
+\]
+By induction, each $(L_{j_1}^mh)(\Gamma'(T))$ is $\Theta_T(H')L_{j_1}^mh(x_0)+O(\lvert T\rvert^{N+1})$, and $\sum_{m\le N}(z_1T)^mL_{j_1}^m/m!=\Theta_T(e^{z_1X_{j_1}})$. So $h(\Gamma(T))=\Theta_T(H'e^{z_1X_{j_1}})h(x_0)+O(\lvert T\rvert^{N+1})$, and $H'e^{z_1X_{j_1}}$ is $H$. This is \decl{PositiveSplitting.flowComp_asymp} in the formalization.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:flow}]
+Let the $a_{i,j}$ satisfy~\eqref{eq:main}, for instance those of Theorem~\ref{thm:main}, and recall $Y=X_0+\cdots+X_p$. Let $\iota$ be the linear map of the free algebra that reverses each word: it reverses products, fixes each $e^{aX_j}$ and $e^{Y}$ cut after degree $N$, and preserves the span of the words of length greater than $N$. Applying $\iota$ to~\eqref{eq:main} shows that the product $H$ of Lemma~\ref{lem:composite} for the pairs $(0,a_{1,0}),(1,a_{1,1}),\dots,(p,a_{s,p})$ differs from $e^{Y}$ by an element of that span. Let $h$ be the identity map of $\mathbb E$. By Lemma~\ref{lem:composite}, the composite of the theorem is $\Theta_T(e^Y)h(x_0)+O(\lvert T\rvert^{N+1})$. By Lemma~\ref{lem:oneflow} for $g=f_0+\cdots+f_p$, the flow $\Psi$, $y=x_0$ and $n=N+1$, $\Psi(T,x_0)=\sum_{m\le N}\frac{T^m}{m!}(L_0+\cdots+L_p)^mh(x_0)+O(\lvert T\rvert^{N+1})$, which is $\Theta_T(e^Y)h(x_0)+O(\lvert T\rvert^{N+1})$. The difference of the two is $O(\lvert T\rvert^{N+1})$. This is \decl{PositiveSplitting.flow_sector_of_mem} in the formalization.
+\end{proof}
+
+\section{Further remarks}\label{sec:remarks}
+
+\subsection{Where the complex coefficients enter}
+The only step that uses complex numbers is the sum over the roots of unity of order $K=m+2\ge3$ in the proof of Lemma~\ref{lem:cone}. If $S$ is replaced by the positive half line, Lemma~\ref{lem:F3} still holds for small real $\mu$ of both signs, but the only real roots of unity are $\pm1$, and the sum of $\sigma_t(E)$ and $\sigma_{-t}(E)$ keeps the terms $t^qE_q$ with $q$ even. With real nonnegative coefficients the order of a splitting method is at most~$2$ (Section~\ref{sec:intro}).
+
+\subsection{Number of stages}
+The proof gives existence and no bound on the number $s$ of blocks: Lemma~\ref{lem:cone} is proved by contradiction, and the approximations of Lemmas~\ref{lem:A1} and~\ref{lem:step} are limits.
+
+\subsection{Open questions}
+\begin{enumerate}[label=(\arabic*)]
+\item For $N\ge3$ and $0<\theta<\pi/2$, let $s(N,\theta)$ be the least $s$ for which~\eqref{eq:two} has a solution with all $a_i$ and $b_i$ in the sector $\lvert\arg z\rvert\le\theta$; it is finite by Theorem~\ref{thm:main}. How does $s(N,\theta)$ grow as $\theta\to0$, and as $N\to\infty$ for fixed $\theta$? No bound, upper or lower, follows from the proof.
+\item Do compositions $\prod_jS(\alpha_jh)$ of one symmetric method $S$ of order~$2$, with $\Re\alpha_j>0$ for all $j$, reach every order? This is the question of \cite[Section~2]{BCM10}. The proof of Theorem~\ref{thm:main} does not produce methods of this form, and the question stays open.
+\end{enumerate}
+
+\section{The formal proof}\label{sec:lean}
+
+Theorems~\ref{thm:main} and~\ref{thm:flow}, Corollaries~\ref{cor:two} and~\ref{cor:flow} and Proposition~\ref{prop:flow} are proved in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib20}, in Lean~4.34.1 and Mathlib~v4.34.1 \cite{PSLean}. The statements of Section~\ref{sec:intro} are written in the free associative algebra over $\C$ on $p+1$ letters itself: each exponential is replaced by its Taylor polynomial of degree $N$, and the identity~\eqref{eq:main} is stated as the membership of the difference of its two sides in the span of the words of length greater than $N$. Cutting each exponential after degree $N$ changes the product only by such words, so this is~\eqref{eq:main}. The statement of Theorem~\ref{thm:main} is formalized for every number of letters, every $N\ge0$ and every real $\varepsilon>0$, with the conditions $\Re a_{i,j}>0$ and $\lvert\Im a_{i,j}\rvert\le\varepsilon\Re a_{i,j}$; with $\varepsilon=\tan\theta$ these are the conditions of the theorem. Corollary~\ref{cor:two} is stated separately in the same form with two letters, and proved from the general statement with $\varepsilon=1$. The statements of Section~\ref{sec:flows} are written with Definition~\ref{def:flow} as it stands: Theorem~\ref{thm:flow} for every number of fields, every $N\ge0$ and every $\varepsilon>0$ in the same form, for all complex Banach spaces, and Corollary~\ref{cor:flow} with the composite of~\eqref{eq:SM} written as the list of maps $\Phi_0(\alpha_1T,\cdot),\Phi_1(\beta_1T,\cdot),\dots$, applied from the last to the first.
+
+The theorems have no hypothesis and depend on the three standard axioms of Lean and Mathlib, propositional extensionality, the axiom of choice and the soundness of quotients, and on no other axiom. The Lean kernel checks each declaration of the development when it is compiled. Comparator \cite{Comparator} checks the six Lean theorems behind these statements (Proposition~\ref{prop:flow} is two of them) against their statements in a separate file that imports only Mathlib, with no axiom other than these three, and it has every declaration they depend on, those of Mathlib included, checked again by nanoda \cite{nanoda}, an implementation of the Lean kernel written separately. No computation outside Lean enters the proof.
+
+The written proofs follow the formal route and its lemma cuts. The formal proof of Sections~\ref{sec:setting} to~\ref{sec:induction} works in the quotient of the free algebra by the span of the long words, with the norm of its left regular representation, and uses the open sector inside the proof, as in Section~\ref{sec:setting}. The separation in Lemma~\ref{lem:cone} is the geometric Hahn-Banach theorem of Mathlib, and Proposition~\ref{prop:flow} rests on the Picard and Lindel\"of theorem, Gronwall's inequality and the uniqueness theorem for Lipschitz differential equations of Mathlib.
+
+\section*{Contact}
+Questions, corrections and comments are welcome as issues on the repository: \url{\repo/issues/new/choose}.
+
+\bibliographystyle{abbrv}
+\bibliography{refs}
+
+\end{document}

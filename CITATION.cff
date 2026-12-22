@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Splitting methods of arbitrary order with all coefficients in an arbitrarily narrow sector"
+authors:
+  - name: mt0-svg
+repository-code: "https://github.com/mt0-svg/positive-splitting"
+license: Apache-2.0
+version: v1.0.0
+date-released: 2026-12-22
+doi: 10.5281/zenodo.25512952
+keywords:
+  - splitting methods
+  - complex coefficients
+  - positive real part
+  - free associative algebra
+  - Lean 4
+  - formal verification
+preferred-citation:
+  type: article
+  title: "Splitting methods of arbitrary order with all coefficients in an arbitrarily narrow sector"
+  authors:
+    - name: mt0-svg
+  doi: 10.5281/zenodo.25512952
+  url: "https://github.com/mt0-svg/positive-splitting"
